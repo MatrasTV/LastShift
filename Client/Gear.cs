@@ -239,8 +239,9 @@ var ammo = Create(gun.Ammo).Cast<Ammo>();
             return Create(gun.Item);
         }
 
-        var item = build.CloneItem();
-        return MarkAsNew(item);
+        var item = MarkAsNew(build.CloneItem());
+        Sights.AddTo(item, gun);
+        return item;
     }
 
     private static IEnumerable<Grant> Loose(Gun gun, int rounds)
