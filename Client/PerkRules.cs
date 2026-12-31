@@ -38,7 +38,6 @@ public enum Perk
 
     // The rest.
     SecondWind,
-    Radar,
     GrowingMagazine,
     Explosive,
     AutoSear,

@@ -258,13 +258,20 @@ public class ShotFiredPatch : ModulePatch
     [PatchPrefix]
     public static void PatchPrefix(Player.FirearmController __instance, ref Ammo ammo)
     {
-        if (!Run.IsOn || __instance?._player?.IsYourPlayer != true)
+        var shooter = Run.IsOn ? __instance?._player : null;
+        if (shooter == null)
         {
             return;
         }
 
         try
         {
+            Killer.Fired(shooter, __instance.Item, ammo);
+            if (!shooter.IsYourPlayer)
+            {
+                return;
+            }
+
             Perks.ShotFired(__instance._player, ref ammo);
         }
         catch (Exception exception) when (Time.time >= _quietUntil)
@@ -510,11 +517,11 @@ public class DeathPatch : ModulePatch
     }
 
     [PatchPrefix]
-    public static bool PatchPrefix(EFT.HealthSystem.ActiveHealthController __instance)
+    public static bool PatchPrefix(EFT.HealthSystem.ActiveHealthController __instance, EDamageType damageType)
     {
         try
         {
-            return !Run.CatchDeath(__instance.Player);
+            return !Run.CatchDeath(__instance.Player, damageType);
         }
         catch (Exception exception)
         {

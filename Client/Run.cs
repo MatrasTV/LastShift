@@ -158,6 +158,7 @@ internal static class Run
                 else
                 {
                     // Last, because it can be what ends the run.
+                    Spotter.Tick();
                     Camping.Tick(me);
                 }
 
@@ -167,7 +168,7 @@ internal static class Run
 
     /// <summary>The player does not really die during a run, so that there can be another one right away.</summary>
     /// <returns>Whether the player lives on.</returns>
-    public static bool CatchDeath(Player player)
+    public static bool CatchDeath(Player player, EDamageType type)
     {
         if (player?.IsYourPlayer != true || (!IsOn && _phase != Phase.Down))
         {
@@ -179,6 +180,7 @@ internal static class Run
             LastShiftPlugin.LogSource.LogInfo($"Down in wave {_wave}.");
             _phase = Phase.Down;
             _downHandled = false;
+            Killer.Remember(player, type);
         }
 
         return true;
@@ -218,6 +220,7 @@ internal static class Run
         Hud.ShowTitle($"YOU WENT DOWN IN WAVE {_wave}", _downScore == null ? "" : $"{_downScore?.Title}\n{_downScore?.Text}");
         var option = Time.time < _until ? -1 : HeldOption(AfterDeath.Count);
         Hud.ShowCards(AfterDeath, option, _held / HoldSeconds);
+        Hud.ShowKiller(Killer.Text);
         if (option < 0 || _held < HoldSeconds)
         {
             return;
@@ -225,6 +228,7 @@ internal static class Run
 
         Hud.Dim(false);
         Hud.HideCards();
+        Hud.ShowKiller("");
         if (option == RestartOption)
         {
             Restart(me);
@@ -247,6 +251,8 @@ internal static class Run
         Perks.Reset();
         Perks.Unprotect();
         Loot.Clear();
+        Spotter.Reset();
+        Killer.Reset();
         Cards.Reset();
         Heals.Reset();
         HealKeys.Reset();
@@ -296,7 +302,7 @@ internal static class Run
         var marks = new List<(Vector2, string)>();
         if (camera != null)
         {
-            foreach (var (where, text) in Perks.RadarMarks(me).Concat(Loot.Marks()))
+            foreach (var (where, text) in Spotter.Marks(me).Concat(Loot.Marks()))
             {
                 var place = camera.WorldToViewportPoint(where);
                 if (place.z > 0)
@@ -314,6 +320,7 @@ internal static class Run
         _wave++;
         _phase = Phase.Fighting;
         Loot.ClearBodies();
+        Spotter.Reset();
         var wave = Wave(_wave);
         if (Perks.Has(Perk.Overtime))
         {
@@ -329,6 +336,7 @@ internal static class Run
     private static void FinishWave()
     {
         LastShiftPlugin.Detail($"Wave {_wave} is over.");
+        Spotter.Reset();
         Camping.Reset();
         Scoring.WaveCleared(_wave);
         Loot.WaveCleared(_wave);
@@ -475,6 +483,8 @@ internal static class Run
         Gear.Reset();
         Cards.Reset();
         Loot.Reset();
+        Spotter.Reset();
+        Killer.Reset();
         Heals.Reset();
         HealKeys.Reset();
     }

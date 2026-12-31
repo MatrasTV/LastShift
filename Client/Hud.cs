@@ -31,6 +31,8 @@ internal static class Hud
     private static Image _perksBack;
     private static TextMeshProUGUI _warning;
     private static Image _warningBack;
+    private static TextMeshProUGUI _killer;
+    private static Image _killerBack;
     private static readonly List<TextMeshProUGUI> Marks = new();
 
     public static void ShowTitle(string title, string subtitle)
@@ -64,6 +66,15 @@ internal static class Hud
         _warning.text = text;
         _warning.enabled = text.Length > 0;
         FitBack(_warningBack, _warning);
+    }
+
+    /// <summary>Below the cards. Nothing to say hides it.</summary>
+    public static void ShowKiller(string text)
+    {
+        Build();
+        _killer.text = text;
+        _killer.enabled = text.Length > 0;
+        FitBack(_killerBack, _killer);
     }
 
     /// <summary>Next to the cards, and gone with them.</summary>
@@ -148,6 +159,8 @@ internal static class Hud
             _score.enabled = false;
             _scoreBack.enabled = false;
             _shade.enabled = false;
+            _killer.enabled = false;
+            _killerBack.enabled = false;
             foreach (var mark in Marks)
             {
                 mark.enabled = false;
@@ -195,6 +208,8 @@ internal static class Hud
         _perksBack = Back(new Vector2(0, 0.8f), new Vector2(0, 1), new Vector2(18, 10));
         _warningBack = Back(new Vector2(0.5f, 0.74f), new Vector2(0.5f, 0.5f), Vector2.zero);
         _warning = Label(_root.transform, new Vector2(0.5f, 0.74f), new Vector2(1000, 90), 26);
+        _killerBack = Back(new Vector2(0.5f, 0.41f), new Vector2(0.5f, 0.5f), Vector2.zero);
+        _killer = Label(_root.transform, new Vector2(0.5f, 0.41f), new Vector2(1000, 160), 21);
         _title = Label(_root.transform, new Vector2(0.5f, 0.9f), new Vector2(1400, 60), 38);
         _subtitle = Label(_root.transform, new Vector2(0.5f, 0.855f), new Vector2(1400, 40), 21);
         _subtitle.alignment = TextAlignmentOptions.Top;

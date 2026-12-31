@@ -259,13 +259,6 @@ internal static class Perks
         }
     }
 
-    public static IEnumerable<(Vector3 Place, string Text)> RadarMarks(Player me)
-    {
-        return Has(Perk.Radar)
-            ? Enemies.Hostile().Select(enemy => (enemy.Position + Vector3.up * 1.2f, $"[ {Vector3.Distance(enemy.Position, me.Position):0} m ]"))
-            : Array.Empty<(Vector3, string)>();
-    }
-
     private static Weapon GunInHands(Player me)
     {
         return me.HandsController?.TryCast<Player.FirearmController>()?.Item;

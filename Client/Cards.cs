@@ -148,8 +148,7 @@ internal static class Cards
             Lasting("Armorer", "Your armor is repaired after every wave.", Perk.Armorer),
             Lasting("Bandolier", "Two more spare magazines, or twice the loose rounds, in every refill.", Perk.Bandolier),
             Lasting("Scrounger", "Enemies drop ammo and heals twice as often.", Perk.Scrounger),
-            Lasting("Grenadier", "Two F-1 grenades after every wave.", Perk.Grenadier),
-            Lasting("Radar", "You see every enemy through the walls.", Perk.Radar)
+            Lasting("Grenadier", "Two F-1 grenades after every wave.", Perk.Grenadier)
         };
     }
 

@@ -9,7 +9,7 @@ A mod for SPT 5.0.1. It has a client part and a server part, both in the same zi
 - Adds **Last Shift** to the map select screen, next to Factory.
 - Sends waves of scavs, PMCs and raiders after you, with a boss wave every fifth wave.
 - Offers three cards after each wave: supplies or a survival perk, a new gun, and a damage perk, a curse or a mystery box.
-- Has 141 guns, 37 perks and 5 curses, so runs turn out different.
+- Has 141 guns, 36 perks and 5 curses, so runs turn out different.
 - Keeps score, with your ten best runs saved.
 - Lets you restart on the spot when you go down, without loading the map again.
 - Has Prapor pay you in roubles for every run.
@@ -65,6 +65,8 @@ The money comes in a message from Prapor. You have 30 days to collect it.
 - You don't get hungry or thirsty.
 - The two outside areas, the south yard and the loading area at Gate_o, are closed.
 - Bodies disappear when the next wave starts, which keeps long runs smooth.
+- The end screen says who or what killed you.
+- If you see no enemy for a minute, all of them are marked through the walls until you see one.
 - Camping hurts. After 25 seconds around the same spot you get a warning, and 10 seconds later you start losing health, more and more until you get 7 meters away. A floor up or down counts too.
 - A raid lasts up to 4 hours, so there is time for many runs.
 - Closing the game in the middle of a run pays nothing.

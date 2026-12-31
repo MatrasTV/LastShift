@@ -63,4 +63,13 @@ camp.Reset(); var most=0; for(int i=0;i<480;i++){ camp.Tick(i*.25f*1.5f,0,0,.25f
 camp.Reset(); Is("camp reset",(camp.Warns,camp.Stacks),(false,0));
 foreach(var (n,x,y,z,on) in new[]{("yard spawn",10.5f,0f,-43.6f,true),("gate_o spawn",12.6f,1.2f,52.7f,true),("gate_o spawn 2",10.2f,1.1f,58.8f,true),("office upstairs",15.2f,4.6f,47.5f,false),("office ground",20f,1.1f,44f,false),
  ("main hall",8.1f,.1f,-8.6f,false),("hall by the yard door",16.7f,.1f,-35f,false),("yard lobby",16f,.1f,-39f,false),("lab corridor",30f,0f,-39.5f,false),("gate 13 hall",45f,.2f,-48f,false),("gate m tunnel",-19.3f,.3f,-38.5f,false),("office stairs",9f,2.8f,42.5f,false),("north west hall",2f,1.1f,63f,false)}) Is("closed: "+n,ClosedAreas.Contain(x,y,z),on);
+string Kl(Cause c,string who=null,bool self=false,string gun=null,string ammo=null,string part=null,float m=0,float h=-1)=>P(KillerText.Describe(c,who,self,gun,ammo,part,m,h));
+Is("killer shot",Kl(Cause.Shot,"Vasya (Scav)",false,"AKM","PS","head",23.4f,.42f),"KILLED BY | Vasya (Scav) | AKM, PS | Hit in the head  -  23 m away  -  had 42% health left");
+Is("killer died too",Kl(Cause.Shot,"Killa",false,"RPK-16",null,"chest",5,0),"KILLED BY | Killa | RPK-16 | Hit in the chest  -  5 m away  -  died too");
+Is("killer hammer",Kl(Cause.Melee,"Tagilla",false,"Dead Blow",null,"chest",1,1),"KILLED BY | Tagilla | Dead Blow | Hit in the chest  -  1 m away  -  had 100% health left");
+Is("killer blast",Kl(Cause.Blast,"Bob (USEC)",false,"M4A1","M855","chest",12,1),"KILLED BY | Bob (USEC) | Explosion | 12 m away  -  had 100% health left");
+Is("killer own grenade",Kl(Cause.Blast,"Me",true),"KILLED BY | YOURSELF | Your own explosion");
+Is("killer camping",Kl(Cause.Camping,"Vasya (Scav)"),"KILLED BY | CAMPING | You stayed around the same spot for too long");
+Is("killer bled",Kl(Cause.Bleeding,"Vasya (Scav)",false,"AKM","PS","head",40,1),"KILLED BY | Vasya (Scav) | You bled out after their hit | 40 m away  -  had 100% health left");
+Is("killer nobody",Kl(Cause.Bleeding),"KILLED BY | BLOOD LOSS"); Is("killer unknown",Kl(Cause.Unknown),"KILLED BY | SOMETHING UNKNOWN");
 Console.WriteLine(bad==0?"ALL GOOD":bad+" FAILED");
