@@ -48,6 +48,7 @@ public class LastShiftPlugin : BasePlugin
         new LoadWaitPatch().Enable();
         new UnloadMagazinePatch().Enable();
         new UnloadWaitPatch().Enable();
+        new QuickKeyPatch().Enable();
         ModulePatch.Summarise("Last Shift");
     }
 }
@@ -507,5 +508,20 @@ public class DeathPatch : ModulePatch
             LastShiftPlugin.LogSource.LogError($"Could not catch a death. {exception}");
             return true;
         }
+    }
+}
+
+/// <summary>The game only takes what is in the rig or the pockets for the quick keys, and magazines often fill those.</summary>
+public class QuickKeyPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(InventoryController), nameof(InventoryController.IsAtBindablePlace));
+    }
+
+    [PatchPostfix]
+    public static void PatchPostfix(Item item, ref bool __result)
+    {
+        __result |= Run.OwnsRaid && Heals.IsCarriedHeal(item);
     }
 }

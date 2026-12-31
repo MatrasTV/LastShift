@@ -42,6 +42,9 @@ internal static class Gear
 
     private static readonly EquipmentSlot[] Storage = { EquipmentSlot.TacticalVest, EquipmentSlot.Pockets, EquipmentSlot.Backpack };
 
+    // The game's own places for what is on the quick keys.
+    private static readonly EquipmentSlot[] HealStorage = { EquipmentSlot.Pockets, EquipmentSlot.TacticalVest, EquipmentSlot.Backpack };
+
     private static readonly Queue<Grant> Waiting = new();
     private static readonly List<Il2CppSystem.Threading.Tasks.Task> Loading = new();
     private static readonly Dictionary<string, string> AmmoOf = new();
@@ -754,7 +757,7 @@ var ammo = Create(gun.Ammo).Cast<Ammo>();
 
     private static bool Store(Player me, Item item)
     {
-        foreach (var name in Storage)
+        foreach (var name in Heals.IsOurs(item) ? HealStorage : Storage)
         {
             var container = me.Equipment.GetSlot(name)?.ContainedItem?.TryCast<CompoundItem>();
             var bag = container?.TryCast<SearchableItem>();

@@ -37,9 +37,11 @@ To remove the mod, delete both folders. Your best scores are in `BepInEx/config/
 1. Choose your PMC, then **Last Shift** on the map select screen, and start the raid.
 2. Pick your first gun. Hold **1**, **2** or **3** for half a second to take a card.
 3. Survive the wave. The next one comes 10 seconds after you pick a card.
-4. After a boss wave you can hold **4** to leave alive, or pick a card and go on.
+4. After a boss wave you can hold **0** to leave alive, or pick a card and go on.
 
 If you don't pick a card within 45 seconds, you get a random one. After a boss wave there is no time limit.
+
+Your heals are refilled and improved after every wave, and they are always on the quick keys: **4** for health, **5** for heavy bleeds and **6** for the rest, such as a splint or surgery kit.
 
 When you go down, hold **1** to restart or **2** to give up.
 

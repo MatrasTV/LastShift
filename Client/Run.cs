@@ -18,6 +18,7 @@ internal static class Run
     private const float SecondsToChoose = 45;
     private const float SecondsBeforeWave = 10;
     private const float HoldSeconds = 0.5f;
+    // On 0, because 4 is for healing.
     private const int LeaveOption = 3;
     private const int RestartOption = 0;
     private const float SecondsBeforeRestart = 1;
@@ -123,6 +124,7 @@ internal static class Run
         }
 
         Gear.Tick(me);
+        HealKeys.Tick(me);
         Perks.Tick(me);
         Loot.Tick(me);
         ShowMarks(me);
@@ -237,6 +239,7 @@ internal static class Run
         Loot.Clear();
         Cards.Reset();
         Heals.Reset();
+        HealKeys.Reset();
         Gear.StartOver(me);
         Begin();
     }
@@ -247,7 +250,7 @@ internal static class Run
         var option = -1;
         for (var i = 0; i < count; i++)
         {
-            if (Input.GetKey(KeyCode.Alpha1 + i))
+            if (Input.GetKey(i == LeaveOption ? KeyCode.Alpha0 : KeyCode.Alpha1 + i))
             {
                 option = i;
             }
@@ -342,8 +345,8 @@ internal static class Run
     {
         var mayLeave = _wave > 0 && IsBossWave(_wave);
         var title = _wave == 0 ? "PICK YOUR FIRST GUN" : _wave == LastPlannedWave ? "YOU SURVIVED THE SHIFT" : $"WAVE {_wave} CLEARED";
-        var hint = mayLeave ? "Pick a card and go on, or hold 4 to leave with double pay" : $"Pick a card  -  {Math.Ceiling(_until - Time.time):0}";
-        Hud.ShowTitle(title, $"{hint}  -  Heals: {Heals.Text}");
+        var hint = mayLeave ? "Pick a card and go on, or hold 0 to leave with double pay" : $"Pick a card  -  {Math.Ceiling(_until - Time.time):0}";
+        Hud.ShowTitle(title, $"{hint}  -  Heals on 4, 5, 6: {Heals.Text}");
 
         // Someone who may leave can think about it for as long as they want.
         if (mayLeave)
@@ -458,5 +461,6 @@ internal static class Run
         Cards.Reset();
         Loot.Reset();
         Heals.Reset();
+        HealKeys.Reset();
     }
 }

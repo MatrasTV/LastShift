@@ -32,4 +32,13 @@ string P(string t)=>System.Text.RegularExpressions.Regex.Replace(t,"<[^>]+>","")
 Is("ammo",P(AmmoText.Describe("M855A1",49,44,1)),"M855A1 | 49 damage, 44 penetration | Good up to armor class 4");
 Is("buckshot",P(AmmoText.Describe("Buck",37,1,8)),"Buck | 8 x 37 damage, 1 penetration | Weak against armor");
 Is("best",P(AmmoText.Describe("X",70,70,1)),"X | 70 damage, 70 penetration | Good up to armor class 6");
+string K(params string[] kinds)=>string.Join(",",HealOrder.Pick(kinds.Select((k,n)=>(Id:$"{n}",k)).ToDictionary(x=>x.Id,x=>x.k)).Select(x=>x??"-"));
+Is("keys start",K(HealOrder.Ai2,HealOrder.Bandage,HealOrder.Tourniquet,HealOrder.Tourniquet),"0,2,1");
+Is("keys car kit",K(HealOrder.CarKit,HealOrder.Tourniquet,HealOrder.Tourniquet),"0,1,2");
+Is("keys calok",K(HealOrder.Ifak,HealOrder.Calok,HealOrder.Tourniquet),"0,1,2");
+Is("keys splint",K(HealOrder.Ifak,HealOrder.Calok,HealOrder.Tourniquet,HealOrder.Splint),"0,1,3");
+Is("keys surgery",K(HealOrder.Grizzly,HealOrder.Calok,HealOrder.Calok,HealOrder.Surgery,HealOrder.Propital),"0,1,3");
+Is("keys calok gone",K(HealOrder.Ifak,HealOrder.Tourniquet,HealOrder.Splint),"0,1,2");
+Is("keys one left",K(HealOrder.Tourniquet),"-,0,-");
+Is("keys nothing",K(),"-,-,-");
 Console.WriteLine(bad==0?"ALL GOOD":bad+" FAILED");

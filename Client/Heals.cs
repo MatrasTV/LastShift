@@ -5,26 +5,13 @@ using Comfort.Common;
 using EFT;
 using EFT.InventoryLogic;
 using SPTushonka.Reflection.Il2Cpp;
+using static LastShift.HealOrder;
 
 namespace LastShift;
 
 /// <summary>One set of heals that is refilled and upgraded after every wave, instead of a pile of them. What the player found is left alone.</summary>
 internal static class Heals
 {
-    private const string Ai2 = "5755356824597772cb798962";
-    private const string CarKit = "590c661e86f7741e566b646a";
-    private const string Ifak = "590c678286f77426c9660122";
-    private const string Afak = "60098ad7c2240c0fe85c570a";
-    private const string Grizzly = "590c657e86f77412b013051d";
-    private const string Bandage = "544fb25a4bdc2dfb738b4567";
-    private const string Splint = "5af0454c86f7746bf20992e8";
-    private const string Surgery = "5d02778e86f774203e7dedbe";
-    private const string Propital = "5c0e530286f7747fa1419862";
-
-    // Both stop heavy bleeds: the first once, the second three times.
-    private const string Tourniquet = "60098af40accd37ef2175f27";
-    private const string Calok = "5e8488fa988a8701445df1e4";
-
     // The first is for the start, then one per wave. The last one repeats.
     private static readonly (string Name, string[] Ids)[] Steps =
     {
@@ -102,6 +89,16 @@ internal static class Heals
 
         Gear.Give(new() { grant });
         return $"Found {grant.Item.ShortName.Localized()}";
+    }
+
+    public static bool IsOurs(Item item)
+    {
+        return item != null && Ours.Exists(ours => ours.Id == item.Id);
+    }
+
+    public static bool IsCarriedHeal(Item item)
+    {
+        return IsOurs(item) && Singleton<GameWorld>.Instance?.MainPlayer?.Equipment.GetAllItems().ToManagedList().Exists(carried => carried.Id == item.Id) == true;
     }
 
     private static List<string> Target()
