@@ -85,6 +85,10 @@ This writes the zip to `release/`. To test the rules for score and perks:
 dotnet run --project test/Rules.csproj
 ```
 
+## Support
+
+If you enjoy the mod, you can [support me with a donation](https://www.paypal.com/ncp/payment/BB5QCS8KAENM8). It is completely optional, and everyone gets the same mod either way.
+
 ## License
 
 [MIT](LICENSE)
