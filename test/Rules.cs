@@ -91,4 +91,13 @@ var pf=Path.Combine(Path.GetTempPath(),Guid.NewGuid()+".json"); Is("no file",Pro
 File.WriteAllText(pf,"{\"Open\":2,\"Level\":99,\"Done\":null}"); bk=Progress.Load(pf); Is("odd file",(bk.Open,bk.Level,bk.Done.Count),(2,2,0)); File.WriteAllText(pf,"{oops"); Is("broken file",(Progress.Load(pf),File.Exists(pf),File.Exists(pf+".broken")),((Progress)null,false,true)); File.Delete(pf+".broken");
 var sc=new Score(); for(int i=0;i<4;i++) sc.Kill(Foe.Scav,false,i==0?45:5,i*5); sc.Kill(Foe.Scav,false,5,100); sc.WaveCleared(1,true); sc.WaveCleared(2,false); Is("score facts",(sc.BestStreak,sc.LongShots,sc.CleanWaves),(4,1,1)); Is("level kept",sc.Finish(false,DateTime.Now,3).Level,3);
 File.WriteAllText(pf,"[{\"Points\":29481,\"Waves\":9,\"Kills\":50,\"Headshots\":28,\"Bosses\":2,\"Seconds\":753,\"Survived\":false,\"When\":\"2026-12-31T14:58:12+02:00\"}]"); var old=new ScoreBoard(pf); Is("old scores still read",(old.Load()[0].Points,old.Load()[0].Level),(29481,0)); File.Delete(pf);
+{
+  // Runs the hand-over four times a second, as the game does, and tells when what happened.
+  string Play(Func<float,bool> reloading, float until){ var h=new HandOver(); h.Start(0); var s=""; for(var t=0f;t<=until;t+=.25f){ var x=h.Next(t,reloading(t)); if(x!=HandOverStep.Wait) s+=$"{x}@{t} "; } return s.Trim(); }
+  Is("no reload: asked at once, then harder", Play(t=>false,5), "Drop@0 Remove@2.25 Force@4.5");
+  Is("reload of 6 s: nothing is touched before it ends", Play(t=>t<6,7), "Drop@6");
+  Is("reload that starts after the question: asked again later", Play(t=>t>=1&&t<5,6), "Drop@0 Drop@5");
+  Is("reload that never ends: only after the longest wait", Play(t=>true,20), "Drop@15 Remove@17.25 Force@19.5");
+  Is("force is repeated", Play(t=>false,7), "Drop@0 Remove@2.25 Force@4.5 Force@6.75");
+}
 Console.WriteLine(bad==0?"ALL GOOD":bad+" FAILED");

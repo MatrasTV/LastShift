@@ -19,6 +19,7 @@ internal static class Cards
     private const string Orange = "E0A040";
     private const string Red = "E06060";
 
+    // The first ones are what every run starts with. The cards begin with the second ones.
     private static readonly (int Tier, string Name, string Id)[] Armor =
     {
         (0, "PACA soft armor", "5648a7494bdc2d9d488b4583"),
@@ -74,7 +75,9 @@ internal static class Cards
         return new()
         {
             Gear.Worn("5648a69d4bdc2ded0b8b457b", EquipmentSlot.TacticalVest),
-            Gear.Worn("56e335e4d2720b6c058b456d", EquipmentSlot.Backpack)
+            Gear.Worn("56e335e4d2720b6c058b456d", EquipmentSlot.Backpack),
+            Gear.Worn(Armor[0].Id, EquipmentSlot.ArmorVest),
+            Gear.Worn(Helmets[0].Id, EquipmentSlot.Headwear)
         };
     }
 

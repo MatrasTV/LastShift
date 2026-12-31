@@ -1,6 +1,6 @@
 # Last Shift
 
-Wave after wave on Factory, roguelike style. Start with nothing, pick a gun, and choose a card after every wave. Your own gear is never at risk.
+Wave after wave on Factory, roguelike style. Start with a PACA vest and an old steel helmet, pick a gun, and choose a card after every wave. Your own gear is never at risk.
 
 A mod for SPT 5.0.1. It has a client part and a server part, both in the same zip, and needs no other mods.
 
