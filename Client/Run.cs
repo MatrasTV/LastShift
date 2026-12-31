@@ -125,6 +125,7 @@ internal static class Run
 
         Gear.Tick(me);
         HealKeys.Tick(me);
+        Body.Tick(me);
         Perks.Tick(me);
         Loot.Tick(me);
         ShowMarks(me);

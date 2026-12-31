@@ -20,7 +20,7 @@ using UnityEngine;
 namespace LastShift;
 
 /// <summary>A run on Factory: waves of enemies, and one of three cards to pick between them.</summary>
-[BepInPlugin("com.vttodorov.lastshift", "VTTodorov-LastShift", "1.0.0")]
+[BepInPlugin("com.vttodorov.lastshift", "VTTodorov-LastShift", "1.0.1")]
 [BepInDependency("com.sptushonka.core", "~5.0.0")]
 public class LastShiftPlugin : BasePlugin
 {
@@ -62,6 +62,7 @@ public class LastShiftPlugin : BasePlugin
         new UnloadMagazinePatch().Enable();
         new UnloadWaitPatch().Enable();
         new QuickKeyPatch().Enable();
+        new InstantSurgeryPatch().Enable();
         ModulePatch.Summarise("Last Shift");
     }
 }
@@ -536,5 +537,28 @@ public class QuickKeyPatch : ModulePatch
     public static void PatchPostfix(Item item, ref bool __result)
     {
         __result |= Run.OwnsRaid && Heals.IsCarriedHeal(item);
+    }
+}
+
+/// <summary>Does the operation on the key press, instead of taking the kit into the hands for 16 seconds.</summary>
+public class InstantSurgeryPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(Player), nameof(Player.SetQuickSlotItem));
+    }
+
+    [PatchPrefix]
+    public static bool PatchPrefix(Player __instance, EBoundItem quickSlot)
+    {
+        try
+        {
+            return !Run.IsOn || !__instance.IsYourPlayer || !Body.UseKey(__instance, quickSlot);
+        }
+        catch (Exception exception)
+        {
+            LastShiftPlugin.LogSource.LogError($"Could not operate at once. {exception}");
+            return true;
+        }
     }
 }

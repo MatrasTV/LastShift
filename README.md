@@ -61,6 +61,7 @@ The money comes in a message from Prapor. You have 30 days to collect it.
 - Enemies can't be looted during a run, and there is no loot on the map. Some enemies drop ammo or heals instead.
 - A new gun replaces the one you have.
 - Magazines fill and empty instantly during a run.
+- You don't get hungry or thirsty, and the CMS surgery kit works instantly.
 - A raid lasts up to 4 hours, so there is time for many runs.
 - Closing the game in the middle of a run pays nothing.
 - Normal Factory raids stay as they are.
