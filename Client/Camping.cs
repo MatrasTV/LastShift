@@ -19,9 +19,11 @@ internal static class Camping
 
     private static float _nextHit;
     private static int _stacks;
+    private static bool _tracking;
 
     public static void Reset()
     {
+        _tracking = false;
         Rules.Reset();
         _stacks = 0;
         Hud.ShowWarning("");
@@ -29,6 +31,16 @@ internal static class Camping
 
     public static void Tick(Player me)
     {
+        if (!LastShiftPlugin.AntiCamping)
+        {
+            if (_tracking)
+            {
+                Reset();
+            }
+            return;
+        }
+
+        _tracking = true;
         var place = me.Position;
         Rules.Tick(place.x, place.y, place.z, Time.deltaTime);
         if (Rules.Stacks != _stacks)

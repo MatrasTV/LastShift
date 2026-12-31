@@ -26,6 +26,9 @@ public class LastShiftPlugin : BasePlugin
 {
     private static ConfigEntry<bool> _detailed;
 
+    private static ConfigEntry<bool> _antiCamping;
+    internal static bool AntiCamping => _antiCamping.Value;
+
     internal static ManualLogSource LogSource { get; private set; }
 
     /// <summary>For finding out what went wrong. Too much for everyone's log.</summary>
@@ -46,6 +49,8 @@ public class LastShiftPlugin : BasePlugin
                 new AcceptableValueList<string>("English", "Русский")));
         Strings.Russian = language.Value == "Русский";
         language.SettingChanged += (_, _) => Strings.Russian = language.Value == "Русский";
+        _antiCamping = Config.Bind("Gameplay", "Anti-camping", true,
+            "Warn and deal damage for camping. / Предупреждать и наносить урон за долгое пребывание на одном месте.");
         WaveCleanup.Configure(Config, Log);
         new FramePatch().Enable();
         new MapListPatch().Enable();
