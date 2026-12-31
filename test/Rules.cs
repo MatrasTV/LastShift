@@ -37,7 +37,7 @@ Is("keys start",K(HealOrder.Ai2,HealOrder.Bandage,HealOrder.Tourniquet,HealOrder
 Is("keys car kit",K(HealOrder.CarKit,HealOrder.Tourniquet,HealOrder.Tourniquet),"0,1,2");
 Is("keys calok",K(HealOrder.Ifak,HealOrder.Calok,HealOrder.Tourniquet),"0,1,2");
 Is("keys splint",K(HealOrder.Ifak,HealOrder.Calok,HealOrder.Tourniquet,HealOrder.Splint),"0,1,3");
-Is("keys surgery",K(HealOrder.Grizzly,HealOrder.Calok,HealOrder.Calok,HealOrder.Surgery,HealOrder.Propital),"0,1,3");
+Is("keys grizzly",K(HealOrder.Grizzly,HealOrder.Calok,HealOrder.Calok,HealOrder.Propital),"0,1,3");
 Is("keys calok gone",K(HealOrder.Ifak,HealOrder.Tourniquet,HealOrder.Splint),"0,1,2");
 Is("keys one left",K(HealOrder.Tourniquet),"-,0,-");
 Is("keys nothing",K(),"-,-,-");

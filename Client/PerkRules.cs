@@ -28,7 +28,6 @@ public enum Perk
     Guardian,
     Hardened,
     Armorer,
-    NightNurse,
     Vampire,
 
     // Kills.

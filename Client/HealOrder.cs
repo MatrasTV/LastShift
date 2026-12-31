@@ -13,7 +13,6 @@ public static class HealOrder
     public const string Grizzly = "590c657e86f77412b013051d";
     public const string Bandage = "544fb25a4bdc2dfb738b4567";
     public const string Splint = "5af0454c86f7746bf20992e8";
-    public const string Surgery = "5d02778e86f774203e7dedbe";
     public const string Propital = "5c0e530286f7747fa1419862";
 
     // Both stop heavy bleeds: the first once, the second three times.
@@ -25,7 +24,7 @@ public static class HealOrder
     {
         new[] { Grizzly, Afak, Ifak, CarKit, Ai2 },
         new[] { Calok, Tourniquet, Bandage },
-        new[] { Surgery, Splint, Bandage, Propital, Tourniquet, Calok }
+        new[] { Splint, Bandage, Propital, Tourniquet, Calok }
     };
 
     /// <param name="heals">What the player has: the item's id, and what it is.</param>

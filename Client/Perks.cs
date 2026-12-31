@@ -211,11 +211,6 @@ internal static class Perks
     {
         _wavesCleared++;
         _guardianReady = true;
-        if (Has(Perk.NightNurse))
-        {
-            Heal();
-        }
-
         if (Has(Perk.Grenadier))
         {
             Gear.Give(new() { Gear.Stored(HandGrenade), Gear.Stored(HandGrenade) });

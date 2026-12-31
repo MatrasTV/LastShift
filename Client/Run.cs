@@ -312,6 +312,7 @@ internal static class Run
 
         LastShiftPlugin.LogSource.LogInfo($"Wave {_wave}: {string.Join(", ", wave)}.");
         Enemies.Send(wave);
+        Perks.Heal();
         Scoring.WaveStarts(Singleton<GameWorld>.Instance.MainPlayer);
     }
 

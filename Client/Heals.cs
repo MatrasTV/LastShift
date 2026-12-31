@@ -20,11 +20,11 @@ internal static class Heals
         ("IFAK, CALOK-B, tourniquet", new[] { Ifak, Calok, Tourniquet }),
         ("IFAK, CALOK-B, tourniquet, splint", new[] { Ifak, Calok, Tourniquet, Splint }),
         ("AFAK, CALOK-B, tourniquet, splint", new[] { Afak, Calok, Tourniquet, Splint }),
-        ("AFAK, CALOK-B, tourniquet, splint, surgery kit", new[] { Afak, Calok, Tourniquet, Splint, Surgery }),
-        ("AFAK, CALOK-B, tourniquet, splint, surgery kit, Propital", new[] { Afak, Calok, Tourniquet, Splint, Surgery, Propital }),
-        ("Grizzly, CALOK-B, tourniquet, surgery kit, Propital", new[] { Grizzly, Calok, Tourniquet, Surgery, Propital }),
-        ("Grizzly, 2 CALOK-B, surgery kit, Propital", new[] { Grizzly, Calok, Calok, Surgery, Propital }),
-        ("Grizzly, 2 CALOK-B, surgery kit, 2 Propitals", new[] { Grizzly, Calok, Calok, Surgery, Propital, Propital })
+        ("AFAK, 2 CALOK-B, splint", new[] { Afak, Calok, Calok, Splint }),
+        ("AFAK, 2 CALOK-B, splint, Propital", new[] { Afak, Calok, Calok, Splint, Propital }),
+        ("Grizzly, CALOK-B, tourniquet, Propital", new[] { Grizzly, Calok, Tourniquet, Propital }),
+        ("Grizzly, 2 CALOK-B, Propital", new[] { Grizzly, Calok, Calok, Propital }),
+        ("Grizzly, 2 CALOK-B, 2 Propitals", new[] { Grizzly, Calok, Calok, Propital, Propital })
     };
 
     private static readonly List<Item> Ours = new();
@@ -55,9 +55,9 @@ internal static class Heals
         Update();
     }
 
-    public static void AddTourniquet()
+    public static void AddTourniquets(int count)
     {
-        _extraTourniquets++;
+        _extraTourniquets += count;
         Update();
     }
 

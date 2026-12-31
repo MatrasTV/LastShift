@@ -118,11 +118,7 @@ internal static class Cards
         var tier = Math.Min(1 + (wave - 1) / 3, 3);
         var cards = new List<Card>
         {
-            new(kind, Green, "Patch up", "Full health right now, and one more tourniquet in every refill.", new(), () =>
-            {
-                Perks.Heal();
-                Heals.AddTourniquet();
-            }),
+            new(kind, Green, "Tourniquet stash", "Two more tourniquets in every refill.", new(), () => Heals.AddTourniquets(2)),
             new(kind, Green, "Pocketful of grenades", "Four F-1 grenades.",
                 Enumerable.Range(0, 4).Select(_ => Gear.Stored("5710c24ad2720bc3458b45a3")).ToList())
         };
@@ -150,7 +146,6 @@ internal static class Cards
             Lasting("Guardian angel", "Once per wave, falling below a third of your health gives half of it back.", Perk.Guardian),
             Lasting("Hardened", "Every kill makes you 2% tougher, up to 40%.", Perk.Hardened),
             Lasting("Armorer", "Your armor is repaired after every wave.", Perk.Armorer),
-            Lasting("Night nurse", "Full health after every wave.", Perk.NightNurse),
             Lasting("Bandolier", "Two more spare magazines, or twice the loose rounds, in every refill.", Perk.Bandolier),
             Lasting("Scrounger", "Enemies drop ammo and heals twice as often.", Perk.Scrounger),
             Lasting("Grenadier", "Two F-1 grenades after every wave.", Perk.Grenadier),

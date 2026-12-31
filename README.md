@@ -9,7 +9,7 @@ A mod for SPT 5.0.1. It has a client part and a server part, both in the same zi
 - Adds **Last Shift** to the map select screen, next to Factory.
 - Sends waves of scavs, PMCs and raiders after you, with a boss wave every fifth wave.
 - Offers three cards after each wave: supplies or a survival perk, a new gun, and a damage perk, a curse or a mystery box.
-- Has 141 guns, 38 perks and 5 curses, so runs turn out different.
+- Has 141 guns, 37 perks and 5 curses, so runs turn out different.
 - Keeps score, with your ten best runs saved.
 - Lets you restart on the spot when you go down, without loading the map again.
 - Has Prapor pay you in roubles for every run.
@@ -41,7 +41,7 @@ To remove the mod, delete both folders. Your best scores are in `BepInEx/config/
 
 If you don't pick a card within 45 seconds, you get a random one. After a boss wave there is no time limit.
 
-Your heals are refilled and improved after every wave, and they are always on the quick keys: **4** for health, **5** for heavy bleeds and **6** for the rest, such as a splint or surgery kit.
+Your heals are refilled and improved after every wave, and they are always on the quick keys: **4** for health, **5** for heavy bleeds and **6** for the rest, such as a splint or Propital.
 
 When you go down, hold **1** to restart or **2** to give up.
 
@@ -61,7 +61,8 @@ The money comes in a message from Prapor. You have 30 days to collect it.
 - Enemies can't be looted during a run, and there is no loot on the map. Some enemies drop ammo or heals instead.
 - A new gun replaces the one you have.
 - Magazines fill and empty instantly during a run.
-- You don't get hungry or thirsty, and the CMS surgery kit works instantly.
+- Every wave starts with full health: destroyed limbs, bleeds and fractures are healed too.
+- You don't get hungry or thirsty.
 - A raid lasts up to 4 hours, so there is time for many runs.
 - Closing the game in the middle of a run pays nothing.
 - Normal Factory raids stay as they are.
