@@ -99,9 +99,12 @@ internal static class MapEntry
         var best = Scoring.Best();
         panel._name.text = Title;
         panel._description.text = Strings.Get("The night crew never came home. Start with nothing, pick a gun, and hold the plant against wave after wave. "
-            + "After each one you choose a card: supplies, a better gun, or something that changes how you fight. A boss comes every fifth wave, and only then can you leave. Prapor pays for every run, and twice as much if you walk out alive."
+            + "After each one you choose a card: supplies, a better gun, or something that changes how you fight. Bosses come every fifth wave, and only then can you leave. Clear wave 10 to win and open the next level. The foreman pays for every run, and twice as much if you walk out alive."
             + "\n\nYour own gear stays safe, whatever happens.\n\n")
-            + (best == null ? Strings.Get("No runs finished yet.") : Strings.Format("<color=#E0A040>Best score: {0:N0} in {1} waves</color>", best.Points, best.Waves));
+            + (best == null ? Strings.Get("No runs finished yet.") : Strings.Format("<color=#E0A040>Best score: {0:N0} in {1} waves{2}</color>",
+                best.Points, best.Waves, best.Level > 0 ? Strings.Format(", level {0}", best.Level) : ""))
+            + (Career.Open == 0 ? "" : Strings.Format("\nOpen: level {0} of {1}", Career.Open, Levels.Highest))
+            + $"\n\n{Career.Describe(3)}";
     }
 
     private static LocationSettings.Location Create(LocationSettings.Location factory)

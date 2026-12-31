@@ -14,7 +14,7 @@ public enum Foe
     Boss
 }
 
-public sealed record Result(int Points, int Waves, int Kills, int Headshots, int Bosses, int Seconds, bool Survived, DateTime When);
+public sealed record Result(int Points, int Waves, int Kills, int Headshots, int Bosses, int Seconds, bool Survived, DateTime When, int Level = 0);
 
 /// <summary>The points of one run. Knows nothing about the game, so that the rules can be tested without it.</summary>
 public sealed class Score
@@ -43,6 +43,9 @@ public sealed class Score
     public int Headshots { get; private set; }
     public int Bosses { get; private set; }
     public int Waves { get; private set; }
+    public int BestStreak { get; private set; }
+    public int LongShots { get; private set; }
+    public int CleanWaves { get; private set; }
     public int Points => _earned + (int)(_timed * PerSecond);
 
     /// <summary>For the points from now on.</summary>
@@ -80,11 +83,13 @@ public sealed class Score
         if (metres >= LongShotMetres)
         {
             points += LongShot;
+            LongShots++;
             text += Strings.Format(", {0:0} m", metres);
         }
 
         _streak = now - _lastKill <= SecondsForStreak ? _streak + 1 : 1;
         _lastKill = now;
+        BestStreak = Math.Max(BestStreak, _streak);
         if (_streak > 1)
         {
             points += Math.Min((_streak - 1) * PerStreakKill, MostStreak);
@@ -108,15 +113,16 @@ public sealed class Score
         var lines = new List<string> { Add(wave * PerWave, Strings.Format("Wave {0} cleared", wave)) };
         if (clean)
         {
+            CleanWaves++;
             lines.Add(Add(PerCleanWave, Strings.Get("Not a scratch")));
         }
 
         return lines;
     }
 
-    public Result Finish(bool survived, DateTime when)
+    public Result Finish(bool survived, DateTime when, int level = 0)
     {
-        return new((int)(Points * (survived ? SurvivedFactor : 1)), Waves, Kills, Headshots, Bosses, (int)_seconds, survived, when);
+        return new((int)(Points * (survived ? SurvivedFactor : 1)), Waves, Kills, Headshots, Bosses, (int)_seconds, survived, when, level);
     }
 
     private string Add(int points, string text)

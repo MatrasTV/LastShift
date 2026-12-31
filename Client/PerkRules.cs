@@ -44,7 +44,11 @@ public enum Perk
     Bandolier,
     Scrounger,
     Grenadier,
-    Overtime
+    Overtime,
+    SecondLife,
+    LuckyCharm,
+    Reaper,
+    Hunted
 }
 
 /// <param name="Health">From 0 to 1.</param>

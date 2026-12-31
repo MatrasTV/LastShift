@@ -39,6 +39,9 @@ internal static class Perks
     private const float MostHardened = 0.4f;
     private const float SecondsBetweenLooks = 0.25f;
     private const int SlowestFullAuto = 400;
+    private const float ReapedPerKill = 0.02f;
+    private const float MostReaped = 0.5f;
+    private const float SecondsSafe = 3;
 
     private static readonly EBodyPart[] Parts =
     {
@@ -54,6 +57,9 @@ internal static class Perks
 
     private static float _taken = 1;
     private static float _hardened;
+    private static float _reaped;
+    private static bool _secondLifeUsed;
+    private static float _safeUntil;
     private static int _shots;
     private static float _rounds;
     private static float _lastShot;
@@ -78,7 +84,8 @@ internal static class Perks
     {
         Owned.Clear();
         Damage = Penetration = Recoil = ShotFactor = _taken = 1;
-        _hardened = _rounds = 0;
+        _hardened = _rounds = _reaped = _safeUntil = 0;
+        _secondLifeUsed = false;
         _shots = _streak = _wavesCleared = 0;
         _lastShot = _lastKill = _lastHurt = float.NegativeInfinity;
         _nextLook = _nextClot = 0;
@@ -128,6 +135,25 @@ internal static class Perks
         ApplyToughness();
     }
 
+    /// <returns>Whether there was one left.</returns>
+    public static bool UseSecondLife()
+    {
+        if (!Has(Perk.SecondLife) || _secondLifeUsed)
+        {
+            return false;
+        }
+
+        _secondLifeUsed = true;
+        return true;
+    }
+
+    /// <summary>Back at full health, with a moment to get away.</summary>
+    public static void Revive()
+    {
+        _safeUntil = Time.time + SecondsSafe;
+        Protect();
+    }
+
     public static void Toughen(float factor)
     {
         _taken *= factor;
@@ -146,7 +172,7 @@ internal static class Perks
     {
         var gun = GunInHands(me);
         var health = me.HealthController.GetBodyPartHealth(EBodyPart.Common);
-        ShotFactor = Damage * PerkRules.ShotFactor(Owned, new Moment(
+        ShotFactor = Damage * (1 + _reaped) * PerkRules.ShotFactor(Owned, new Moment(
             health.Current / Math.Max(1, health.Maximum),
             gun?.GetCurrentMagazine()?.Count ?? 0,
             Time.time - _lastShot,
@@ -199,6 +225,11 @@ internal static class Perks
                 Gear.AddRounds(GunInHands(me)?.GetCurrentMagazine(), int.MaxValue);
             }
 
+            if (Has(Perk.Reaper))
+            {
+                _reaped = Math.Min(_reaped + ReapedPerKill, MostReaped);
+            }
+
             if (Has(Perk.Hardened) && _hardened < MostHardened)
             {
                 _hardened += HardenedPerKill;
@@ -224,6 +255,12 @@ internal static class Perks
 
     public static void Tick(Player me)
     {
+        if (_safeUntil > 0 && Time.time >= _safeUntil)
+        {
+            _safeUntil = 0;
+            ApplyToughness();
+        }
+
         WatchHealth(me);
         if (Has(Perk.SecondWind))
         {
@@ -266,7 +303,7 @@ internal static class Perks
 
     private static void ApplyToughness()
     {
-        Singleton<GameWorld>.Instance.MainPlayer.ActiveHealthController.SetDamageCoeff(_taken * (1 - _hardened));
+        Singleton<GameWorld>.Instance.MainPlayer.ActiveHealthController.SetDamageCoeff(_safeUntil > 0 ? 0 : _taken * (1 - _hardened));
     }
 
     private static void WatchHealth(Player me)

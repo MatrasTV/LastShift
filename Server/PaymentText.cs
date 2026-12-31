@@ -3,12 +3,12 @@ using System.Globalization;
 
 namespace LastShiftServer;
 
-internal static class Prapor
+internal static class PaymentText
 {
     private static readonly (string English, string Russian)[] Praise =
     [
-        ("You walked out of there on your own feet. Good work, warrior. Here is your full pay.",
-            "Своими ногами с Завода вышел! Хорошая работа, боец. Держи всю сумму."),
+        ("You walked out of there on your own feet. Good work. Here is your full pay.",
+            "Своими ногами с Завода вышел! Хорошая работа. Держи всю сумму."),
         ("The plant is quiet and you are alive. That is worth full pay.",
             "На Заводе тихо, а ты живой. За такую работу плачу сполна."),
         ("Not many come back from that shift. You did. Full pay, as agreed.",

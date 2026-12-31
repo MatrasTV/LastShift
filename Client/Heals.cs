@@ -36,7 +36,9 @@ internal static class Heals
     public static string Text => _extraTourniquets == 0 ? Strings.Get(_kit)
         : Strings.Format("{0}, +{1} {2}", Strings.Get(_kit), _extraTourniquets, _extraTourniquets == 1 ? "tourniquet" : "tourniquets");
 
-    public static bool CanSkipAhead => _wave + _ahead < Steps.Length - 1;
+    private static int Step => Math.Clamp(_wave + _ahead - (Career.Has(Rule.WeakHeals) ? Levels.WavesBehind : 0), 0, Steps.Length - 1);
+
+    public static bool CanSkipAhead => Step < Steps.Length - 1;
 
     public static void Reset()
     {
@@ -105,7 +107,7 @@ internal static class Heals
 
     private static List<string> Target()
     {
-        return Steps[Math.Min(_wave + _ahead, Steps.Length - 1)].Ids.Concat(Enumerable.Repeat(Tourniquet, _extraTourniquets)).ToList();
+        return Steps[Step].Ids.Concat(Enumerable.Repeat(Tourniquet, _extraTourniquets)).ToList();
     }
 
     private static bool IsUsed(Item item)
@@ -121,7 +123,7 @@ internal static class Heals
 
     private static void Update()
     {
-        _kit = Steps[Math.Min(_wave + _ahead, Steps.Length - 1)].Name;
+        _kit = Steps[Step].Name;
         var missing = Target();
         var carried = Singleton<GameWorld>.Instance.MainPlayer.Equipment.GetAllItems().ToManagedList().Select(item => item.Id).ToHashSet();
         Ours.RemoveAll(item => !carried.Contains(item.Id) && !Gear.IsWaiting(item));

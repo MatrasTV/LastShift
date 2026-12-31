@@ -74,7 +74,7 @@ internal static class Loot
         foreach (var death in deaths)
         {
             var boss = death.Role.ToString().StartsWith("boss");
-            var luck = Perks.Has(Perk.Scrounger) ? 2 : 1;
+            var luck = (Perks.Has(Perk.Scrounger) ? 2 : 1) * (Career.Has(Rule.FewDrops) ? Levels.Drops : 1);
             var aside = Vector3.zero;
             if (Cards.Gun != null && (boss || UnityEngine.Random.value < AmmoChance * luck))
             {

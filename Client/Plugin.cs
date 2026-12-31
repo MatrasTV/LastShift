@@ -20,7 +20,7 @@ using UnityEngine;
 namespace LastShift;
 
 /// <summary>A run on Factory: waves of enemies, and one of three cards to pick between them.</summary>
-[BepInPlugin("com.vttodorov.lastshift", "VTTodorov-LastShift", "1.1.0")]
+[BepInPlugin("com.vttodorov.lastshift", "VTTodorov-LastShift", "1.2.0")]
 [BepInDependency("com.sptushonka.core", "~5.0.0")]
 public class LastShiftPlugin : BasePlugin
 {
@@ -45,7 +45,7 @@ public class LastShiftPlugin : BasePlugin
         LogSource = Log;
         _detailed = Config.Bind("Log", "Detailed", false, "Write everything that happens in a run to the log. Turn it on before you report a problem.");
         var language = Config.Bind("Interface", "Language", "English",
-            new ConfigDescription("Language for Last Shift and Prapor's next message. / Язык интерфейса и писем Прапора.",
+            new ConfigDescription("Language for Last Shift and future payments. / Язык интерфейса и писем начальника смены.",
                 new AcceptableValueList<string>("English", "Русский")));
         Strings.Russian = language.Value == "Русский";
         language.SettingChanged += (_, _) => Strings.Russian = language.Value == "Русский";

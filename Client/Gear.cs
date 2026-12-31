@@ -19,7 +19,6 @@ internal static class Gear
     private const float SecondsBetween = 0.25f;
     private const float GiveUpAfter = 20;
     private const float GiveUpStoringAfter = 3;
-    private const float SecondsToDrop = 2;
     private const int MostTries = 15;
     private const int MostSpareRounds = 120;
     private const float SecondsBeforeHands = 0.5f;
@@ -56,8 +55,7 @@ internal static class Gear
     private static Grant _wearing;
     private static Item _old;
     private static Item _oldGun;
-    private static float _oldSince;
-    private static int _oldStep;
+    private static readonly HandOver HandOver = new();
     private static Weapon _toHands;
     private static float _toHandsAt;
     private static float _nextTidy;
@@ -77,19 +75,10 @@ internal static class Gear
         _toHands = null;
     }
 
-    /// <summary>For another run in the same raid. The rig, the backpack and the gun go when their replacements come, with all that is in them.</summary>
+    /// <summary>For another run in the same raid. What is worn and the gun go when their replacements come, with all that is in them.</summary>
     public static void StartOver(Player me)
     {
         Reset();
-        foreach (var name in new[] { EquipmentSlot.ArmorVest, EquipmentSlot.Headwear })
-        {
-            var worn = me.Equipment.GetSlot(name)?.ContainedItem;
-            if (worn != null)
-            {
-                Discard(worn);
-            }
-        }
-
         var pockets = me.Equipment.GetSlot(EquipmentSlot.Pockets)?.ContainedItem?.TryCast<CompoundItem>();
         if (pockets != null)
         {
@@ -608,8 +597,7 @@ internal static class Gear
     private static void SetOld(Item item)
     {
         _old = item;
-        _oldSince = Time.time;
-        _oldStep = 0;
+        HandOver.Start(Time.time);
     }
 
     /// <summary>The gun in the hands, or the last one that was, or any.</summary>
@@ -652,24 +640,107 @@ internal static class Gear
     /// <summary>Asks nicely first. The game refuses while it is busy with the item, and says so only in the answer.</summary>
     private static void TakeAway(Player me, Item item)
     {
-        var age = Time.time - _oldSince;
-        if (_oldStep == 0)
+        var reloading = IsReloading(me);
+        if (HandOver.IsPatient(Time.time, reloading))
         {
-            _oldStep++;
-            Loot.Trash(item);
-            me.InventoryController.ThrowItem(item, false, Answer($"Dropping {item.StringTemplateId}"));
+            // Not the game's fault, so the new item is not given up on.
+            _since = Time.time;
         }
-        else if (_oldStep == 1 && age > SecondsToDrop)
+
+        switch (HandOver.Next(Time.time, reloading))
         {
-            _oldStep++;
-            me.InventoryController.RemoveItem(item, Answer($"Removing {item.StringTemplateId}"));
+            case HandOverStep.Drop:
+                Loot.Trash(item);
+                me.InventoryController.ThrowItem(item, false, Answer($"Dropping {item.StringTemplateId}"));
+                break;
+            case HandOverStep.Remove:
+                me.InventoryController.RemoveItem(item, Answer($"Removing {item.StringTemplateId}"));
+                break;
+            case HandOverStep.Force:
+                LastShiftPlugin.LogSource.LogWarning($"The game did not let go of {item.StringTemplateId}, taking it by force.");
+                if (LetGo(me, item, reloading))
+                {
+                    SlotOf(me, item)?.RemoveItemWithoutRestrictions();
+                }
+
+                break;
         }
-        else if (_oldStep == 2 && age > SecondsToDrop * 2)
+    }
+
+    private static bool IsReloading(Player me)
+    {
+        return me.HandsController?.TryCast<Player.FirearmController>()?.IsInReloadOperation() == true;
+    }
+
+    /// <summary>
+    /// Has the hands put the gun away for good, while it is still worn. Without that they hold on to a gun that no longer
+    /// exists and refuse every other item for the rest of the raid.
+    /// </summary>
+    /// <returns>Whether the item can be taken.</returns>
+    private static bool LetGo(Player me, Item item, bool reloading)
+    {
+        if (!reloading && me.HandsController?.Item?.Pointer != item.Pointer)
         {
-            _oldStep++;
-            LastShiftPlugin.LogSource.LogWarning($"The game did not let go of {item.StringTemplateId}, taking it by force.");
-            SlotOf(me, item)?.RemoveItemWithoutRestrictions();
+            return true;
         }
+
+        try
+        {
+            me.DestroyController();
+            ForgetOldHands(me);
+            me._ScheduledProcess_k__BackingField = null;
+            me._processStatus = Player.EProcessStatus.None;
+            var knife = me.Equipment.GetSlot(EquipmentSlot.Scabbard)?.ContainedItem;
+            if (knife == null)
+            {
+                me.SetEmptyHands(null);
+            }
+            else
+            {
+                me.LastEquippedWeaponOrKnifeItem = knife;
+                me.TrySetLastEquippedWeapon();
+            }
+
+            LastShiftPlugin.Detail($"The hands let go of {item.StringTemplateId}.");
+            return true;
+        }
+        catch (Exception exception)
+        {
+            LastShiftPlugin.LogSource.LogWarning($"The hands did not let go of {item.StringTemplateId}. {exception.Message.Split('\n')[0]}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Hands put away this way still hear about every step the player takes, and trip over it. Whoever is told after
+    /// them, such as the next gun, then hears nothing and gets stuck in its next reload.
+    /// </summary>
+    private static void ForgetOldHands(Player me)
+    {
+        var movement = me.MovementContext;
+        movement.OnStateChangedField = WithoutOldHands(me, movement.OnStateChangedField)?.Cast<MovementContext.OnStateChangeDelegate>();
+        movement.PhysicalConditionChangedField = WithoutOldHands(me, movement.PhysicalConditionChangedField)?.Cast<Il2CppSystem.Action<EPhysicalCondition, EPhysicalCondition>>();
+    }
+
+    private static Il2CppSystem.Delegate WithoutOldHands(Player me, Il2CppSystem.Delegate all)
+    {
+        if (all == null)
+        {
+            return null;
+        }
+
+        var left = all;
+        foreach (var one in all.GetInvocationList())
+        {
+            // Not "!= null", which Unity also denies for something destroyed that is still there.
+            var hands = one.Target?.TryCast<Player.AbstractHandsController>();
+            if (hands is not null && hands.Pointer != me._handsController?.Pointer)
+            {
+                left = Il2CppSystem.Delegate.Remove(left, one);
+            }
+        }
+
+        return left;
     }
 
     private static Callback Answer(string what)

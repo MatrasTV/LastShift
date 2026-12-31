@@ -22,24 +22,33 @@ internal static class Scoring
     private static float _health;
     private static bool _clean;
     private static int _best;
+    private static bool _pistolBoss;
 
     public static void Start()
     {
-        _score = new();
+        _score = new() { Factor = Levels.Factor(Career.Level) };
+        _pistolBoss = false;
+        Career.RunStarts();
         _best = Best()?.Points ?? 0;
         Lines.Clear();
     }
 
     public static Result Best()
     {
+        return All().FirstOrDefault();
+    }
+
+    /// <summary>The best runs, best first.</summary>
+    public static List<Result> All()
+    {
         try
         {
-            return Board.Load().FirstOrDefault();
+            return Board.Load();
         }
         catch (Exception exception)
         {
             LastShiftPlugin.LogSource.LogError($"Could not read the best scores. {exception.Message}");
-            return null;
+            return new();
         }
     }
 
@@ -62,13 +71,29 @@ internal static class Scoring
             if (line != null)
             {
                 Say(line);
+                Career.Killed();
+                _pistolBoss |= FoeOf(death.Role) == Foe.Boss && Cards.Gun?.Pistol == true;
+                Career.Check(FactsNow());
             }
         }
+    }
+
+    /// <summary>The last planned wave is over.</summary>
+    public static void Won()
+    {
+        Career.Won();
+        Career.Check(FactsNow() with { WonLevel = Career.Level });
+    }
+
+    private static Facts FactsNow()
+    {
+        return new(_score.Waves, _score.Headshots, _score.Bosses, _score.BestStreak, _score.LongShots, _score.CleanWaves, _pistolBoss);
     }
 
     public static void WaveCleared(int wave)
     {
         _score.WaveCleared(wave, _clean).ForEach(Say);
+        Career.Check(FactsNow());
     }
 
     public static void Show()
@@ -92,7 +117,8 @@ internal static class Scoring
             return null;
         }
 
-        var result = _score.Finish(survived, DateTime.Now);
+        var result = _score.Finish(survived, DateTime.Now, Career.Level);
+        Career.Save();
         _score = null;
         if (result.Points == 0)
         {
@@ -113,6 +139,7 @@ internal static class Scoring
         var pay = Report(result);
         var rank = place == 1 ? Strings.Get("  -  NEW BEST") : place > 1 ? Strings.Format("  -  number {0} of your best", place) : "";
         return (Strings.Format("SCORE {0:N0}{1}", result.Points, rank),
+            (result.Level > 0 ? Strings.Format("Level {0}, ", result.Level) : "") +
             Strings.Format("{0} waves, {1} kills, {2} headshots, {3} bosses, {4}:{5:00} of fighting{6}\n{7}",
                 result.Waves, result.Kills, result.Headshots, result.Bosses, result.Seconds / 60, result.Seconds % 60,
                 survived ? Strings.Get(", +25% for leaving alive") : "", pay));
@@ -129,7 +156,7 @@ internal static class Scoring
             if (paid.Length == 2 && paid[0] == "paid" && int.TryParse(paid[1], out var roubles))
             {
                 LastShiftPlugin.LogSource.LogInfo($"Paid {roubles} roubles.");
-                return Strings.Format("<color=#7CC47C>{0:N0} roubles from Prapor, in your messages</color>", roubles);
+                return Strings.Format("<color=#7CC47C>{0:N0} roubles from the Shift Foreman, in your messages</color>", roubles);
             }
 
             throw new InvalidOperationException($"The server answered \"{answer}\".");

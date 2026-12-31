@@ -9,6 +9,7 @@ using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Eft.Match;
+using SPTarkov.Server.Core.Models.Eft.Profile;
 using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Spt.Config;
 using SPTarkov.Server.Core.Models.Spt.Mod;
@@ -29,7 +30,7 @@ public sealed class LastShiftMetadata : IModMetadata
     public string Name { get; init; } = "LastShift";
     public string Author { get; init; } = "VTTodorov";
     public List<string> Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("1.1.0");
+    public SemanticVersioning.Version Version { get; init; } = new("1.2.0");
     public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.1");
     public List<string> Incompatibilities { get; init; }
     public Dictionary<string, SemanticVersioning.Range> ModDependencies { get; init; }
@@ -131,7 +132,7 @@ public record ScoreRequest : IRequestData
     public string Language { get; set; }
 }
 
-/// <summary>Prapor pays for every run, however it ended.</summary>
+/// <summary>The foreman pays for every run, however it ended. No trader does it, so that the pay stays apart from the rewards of quests.</summary>
 [Injectable]
 public sealed class Paymaster(MailSendService mail, SaveServer saves, ISptLogger<Paymaster> logger)
 {
@@ -142,6 +143,7 @@ public sealed class Paymaster(MailSendService mail, SaveServer saves, ISptLogger
     private const long SecondsToCollect = 30 * 24 * 60 * 60;
 
     private static readonly MongoId Roubles = new("5449016a4bdc2d6f028b456f");
+    private static readonly MongoId ForemanId = new("6b34f1a05c0a5e0000000002");
 
     /// <returns>The roubles that were sent.</returns>
     public async Task<int> Pay(MongoId session, ScoreRequest run, CancellationToken cancellationToken)
@@ -159,11 +161,40 @@ public sealed class Paymaster(MailSendService mail, SaveServer saves, ISptLogger
             money.Add(new Item { Id = new MongoId(), Template = Roubles, Upd = new Upd { StackObjectsCount = Math.Min(left, LargestStack) } });
         }
 
-        var text = Prapor.Message(run.Language, run.Survived, points, run.Waves, run.Kills, pay);
-        mail.SendDirectNpcMessageToPlayer(session, Traders.PRAPOR.ToString(), MessageType.MessageWithItems, text, money, SecondsToCollect);
+        var text = PaymentText.Message(run.Language, run.Survived, points, run.Waves, run.Kills, pay);
+        var foreman = Foreman();
+        Introduce(session, foreman);
+        mail.SendUserMessageToPlayer(session, foreman, text, money, SecondsToCollect);
         await saves.SaveProfileAsync(session, cancellationToken);
         logger.Info($"Last Shift: paid {pay} roubles for {points} points, {(run.Survived ? "survived" : "failed")}.");
         return pay;
+    }
+
+    private static UserDialogInfo Foreman()
+    {
+        return new()
+        {
+            Id = ForemanId,
+            Aid = 0,
+            Info = new() { Nickname = "Shift Foreman", Side = "Bear", Level = 1, MemberCategory = MemberCategory.Default, SelectedMemberCategory = MemberCategory.Default }
+        };
+    }
+
+    /// <summary>The server does not write down who a conversation is with, and then it has no name in the game.</summary>
+    private void Introduce(MongoId session, UserDialogInfo sender)
+    {
+        var conversations = saves.GetProfile(session).DialogueRecords ??= new();
+        if (!conversations.TryGetValue(sender.Id, out var conversation))
+        {
+            conversation = new() { Id = sender.Id, Type = MessageType.UserMessage, Messages = new(), Pinned = false, New = 0, AttachmentsNew = 0 };
+            conversations[sender.Id] = conversation;
+        }
+
+        conversation.Users ??= new();
+        if (!conversation.Users.Exists(user => user.Id == sender.Id))
+        {
+            conversation.Users.Add(sender);
+        }
     }
 }
 
