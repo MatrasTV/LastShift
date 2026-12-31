@@ -20,7 +20,7 @@ using UnityEngine;
 namespace LastShift;
 
 /// <summary>A run on Factory: waves of enemies, and one of three cards to pick between them.</summary>
-[BepInPlugin("com.vttodorov.lastshift", "VTTodorov-LastShift", "1.0.1")]
+[BepInPlugin("com.vttodorov.lastshift", "VTTodorov-LastShift", "1.1.0")]
 [BepInDependency("com.sptushonka.core", "~5.0.0")]
 public class LastShiftPlugin : BasePlugin
 {
