@@ -1,0 +1,255 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace LastShift;
+
+/// <summary>Everything the mod writes on the screen.</summary>
+internal static class Hud
+{
+    private const string RootName = "LastShiftHud";
+    private static readonly Color CardColor = new(0.04f, 0.04f, 0.04f, 0.94f);
+    private static readonly Color HeldColor = new(0.35f, 0.28f, 0.05f, 0.97f);
+
+    private static GameObject _root;
+    private static TextMeshProUGUI _title;
+    private static TextMeshProUGUI _subtitle;
+    private static TextMeshProUGUI _score;
+    private static TextMeshProUGUI _perks;
+    private static Image _shade;
+    private static readonly Color BackColor = new(0, 0, 0, 0.6f);
+    private static readonly Vector2 CardSize = new(420, 290);
+    private const float CardGap = 24;
+    private const float CardPadding = 18;
+
+    private sealed record CardView(Image Back, TextMeshProUGUI Kind, TextMeshProUGUI Name, TextMeshProUGUI Text, TextMeshProUGUI Key);
+
+    private static readonly List<CardView> Cards = new();
+    private static Image _titleBack;
+    private static Image _scoreBack;
+    private static Image _perksBack;
+    private static readonly List<TextMeshProUGUI> Marks = new();
+
+    public static void ShowTitle(string title, string subtitle)
+    {
+        Build();
+        _root.SetActive(true);
+        _title.text = title;
+        _subtitle.text = subtitle;
+        var width = Mathf.Max(Width(_title), Width(_subtitle));
+        _titleBack.enabled = title.Length > 0;
+        _titleBack.rectTransform.sizeDelta = new Vector2(width + 50, subtitle.Length == 0 ? 72 : 79 + _subtitle.preferredHeight);
+    }
+
+    public static void ShowScore(string text)
+    {
+        Build();
+        _score.text = text;
+        _score.enabled = true;
+        FitBack(_scoreBack, _score);
+    }
+
+    /// <summary>Next to the cards, and gone with them.</summary>
+    public static void ShowPerks(string perks)
+    {
+        Build();
+        _perks.text = perks.Length == 0 ? "" : $"<b>YOUR PERKS</b>\n{perks}";
+        _perks.enabled = true;
+        FitBack(_perksBack, _perks);
+    }
+
+    /// <summary>Darkens the game behind the text.</summary>
+    public static void Dim(bool on)
+    {
+        Build();
+        _shade.enabled = on;
+    }
+
+    public static void ShowCards(IReadOnlyList<Card> cards, int held, float progress)
+    {
+        Build();
+        for (var i = 0; i < Cards.Count; i++)
+        {
+            var view = Cards[i];
+            var card = i < cards.Count ? cards[i] : null;
+            view.Back.gameObject.SetActive(card != null);
+            if (card != null)
+            {
+                view.Back.rectTransform.anchoredPosition = new Vector2((i - (cards.Count - 1) / 2f) * (CardSize.x + CardGap), 0);
+                view.Back.color = i == held ? Color.Lerp(CardColor, HeldColor, 0.3f + progress * 0.7f) : CardColor;
+                view.Kind.text = $"<color=#{card.Tint}>{card.Kind}</color>";
+                view.Name.text = card.Name;
+                view.Text.text = card.Text;
+                view.Key.text = $"Hold <b>{i + 1}</b>";
+            }
+        }
+    }
+
+    public static void HideCards()
+    {
+        if (_perks != null)
+        {
+            _perks.enabled = false;
+            _perksBack.enabled = false;
+        }
+
+        foreach (var view in Cards)
+        {
+            if (view.Back != null)
+            {
+                view.Back.gameObject.SetActive(false);
+            }
+        }
+    }
+
+    public static void ShowMarks(IReadOnlyList<(Vector2 Place, string Text)> marks)
+    {
+        Build();
+        while (Marks.Count < marks.Count)
+        {
+            var mark = Label(_root.transform, new Vector2(0, 0), new Vector2(120, 30), 16);
+            mark.color = new Color(1, 0.3f, 0.3f);
+            Marks.Add(mark);
+        }
+
+        for (var i = 0; i < Marks.Count; i++)
+        {
+            Marks[i].enabled = i < marks.Count;
+            if (i < marks.Count)
+            {
+                Marks[i].rectTransform.anchorMin = Marks[i].rectTransform.anchorMax = marks[i].Place;
+                Marks[i].text = marks[i].Text;
+            }
+        }
+    }
+
+    public static void HideAll()
+    {
+        if (_root != null && _root.activeSelf)
+        {
+            HideCards();
+            _score.enabled = false;
+            _scoreBack.enabled = false;
+            _shade.enabled = false;
+            foreach (var mark in Marks)
+            {
+                mark.enabled = false;
+            }
+
+            _root.SetActive(false);
+        }
+    }
+
+    private static void Build()
+    {
+        if (_root != null)
+        {
+            return;
+        }
+
+        // A live update leaves the previous version's behind.
+        var old = GameObject.Find(RootName);
+        if (old != null)
+        {
+            Object.Destroy(old);
+        }
+
+        Cards.Clear();
+        Marks.Clear();
+        _root = new GameObject(RootName);
+        Object.DontDestroyOnLoad(_root);
+        var canvas = _root.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 210;
+        var scaler = _root.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 1;
+        _shade = new GameObject("Shade").AddComponent<Image>();
+        _shade.rectTransform.SetParent(_root.transform, false);
+        _shade.rectTransform.anchorMin = Vector2.zero;
+        _shade.rectTransform.anchorMax = Vector2.one;
+        _shade.rectTransform.sizeDelta = Vector2.zero;
+        _shade.color = new Color(0, 0, 0, 0.85f);
+        _shade.raycastTarget = false;
+        _shade.enabled = false;
+        _titleBack = Back(new Vector2(0.5f, 0.9f), new Vector2(0.5f, 1), new Vector2(0, 38));
+        _scoreBack = Back(new Vector2(1, 0.8f), new Vector2(1, 1), new Vector2(-18, 10));
+        _perksBack = Back(new Vector2(0, 0.8f), new Vector2(0, 1), new Vector2(18, 10));
+        _title = Label(_root.transform, new Vector2(0.5f, 0.9f), new Vector2(1400, 60), 38);
+        _subtitle = Label(_root.transform, new Vector2(0.5f, 0.855f), new Vector2(1400, 40), 21);
+        _subtitle.alignment = TextAlignmentOptions.Top;
+        _score = Label(_root.transform, new Vector2(1, 0.8f), new Vector2(420, 260), 18);
+        _score.rectTransform.pivot = new Vector2(1, 1);
+        _score.rectTransform.anchoredPosition = new Vector2(-30, 0);
+        _score.alignment = TextAlignmentOptions.TopRight;
+        _score.enabled = false;
+        _perks = Label(_root.transform, new Vector2(0, 0.8f), new Vector2(300, 700), 17);
+        _perks.rectTransform.pivot = new Vector2(0, 1);
+        _perks.rectTransform.anchoredPosition = new Vector2(30, 0);
+        _perks.alignment = TextAlignmentOptions.TopLeft;
+        _perks.enabled = false;
+        for (var i = 0; i < 3; i++)
+        {
+            var back = new GameObject("Card").AddComponent<Image>();
+            back.rectTransform.SetParent(_root.transform, false);
+            back.rectTransform.anchorMin = back.rectTransform.anchorMax = new Vector2(0.5f, 0.64f);
+            back.rectTransform.sizeDelta = CardSize;
+            back.raycastTarget = false;
+            Cards.Add(new(back, Row(back, 12, 22, 16, 16), Row(back, 36, 38, 18, 28, FontStyles.Bold), Row(back, 82, 164, 13, 20), Row(back, 252, 26, 18, 18)));
+            back.gameObject.SetActive(false);
+        }
+    }
+
+    /// <summary>One part of a card. Its text gets smaller if there is too much of it.</summary>
+    private static TextMeshProUGUI Row(Image card, float top, float height, float smallest, float largest, FontStyles style = FontStyles.Normal)
+    {
+        var row = Label(card.transform, new Vector2(0.5f, 1), new Vector2(CardSize.x - 2 * CardPadding, height), largest);
+        row.rectTransform.pivot = new Vector2(0.5f, 1);
+        row.rectTransform.anchoredPosition = new Vector2(0, -top);
+        row.fontStyle = style;
+        row.fontSizeMin = smallest;
+        row.fontSizeMax = largest;
+        row.enableAutoSizing = smallest < largest;
+        return row;
+    }
+
+    /// <summary>Something dark behind a text, or it cannot be read in front of a bright wall.</summary>
+    private static Image Back(Vector2 anchor, Vector2 pivot, Vector2 place)
+    {
+        var back = new GameObject("Back").AddComponent<Image>();
+        back.rectTransform.SetParent(_root.transform, false);
+        back.rectTransform.anchorMin = back.rectTransform.anchorMax = anchor;
+        back.rectTransform.pivot = pivot;
+        back.rectTransform.anchoredPosition = place;
+        back.color = BackColor;
+        back.raycastTarget = false;
+        back.enabled = false;
+        return back;
+    }
+
+    private static void FitBack(Image back, TextMeshProUGUI label)
+    {
+        back.enabled = label.text.Length > 0;
+        back.rectTransform.sizeDelta = new Vector2(Width(label) + 24, label.preferredHeight + 20);
+    }
+
+    private static float Width(TextMeshProUGUI label)
+    {
+        return Mathf.Min(label.preferredWidth, label.rectTransform.sizeDelta.x);
+    }
+
+    private static TextMeshProUGUI Label(Transform parent, Vector2 anchor, Vector2 size, float fontSize)
+    {
+        var label = new GameObject("Label").AddComponent<TextMeshProUGUI>();
+        label.rectTransform.SetParent(parent, false);
+        label.rectTransform.anchorMin = label.rectTransform.anchorMax = anchor;
+        label.rectTransform.sizeDelta = size;
+        label.rectTransform.anchoredPosition = Vector2.zero;
+        label.alignment = TextAlignmentOptions.Center;
+        label.fontSize = fontSize;
+        label.raycastTarget = false;
+        return label;
+    }
+}

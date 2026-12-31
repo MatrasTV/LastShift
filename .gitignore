@@ -1,0 +1,8 @@
+bin/
+obj/
+release/
+dev/
+__pycache__/
+.vs/
+.idea/
+*.user
