@@ -119,7 +119,7 @@ internal static class Run
             Camping.Reset();
             Hud.HideCards();
             var score = FinishScore(false);
-            Hud.ShowTitle(score?.Title ?? "YOUR SHIFT IS OVER", $"You died in wave {_wave}. Your own gear is safe.\n{score?.Text}");
+            Hud.ShowTitle(score?.Title ?? Strings.Get("YOUR SHIFT IS OVER"), Strings.Format("You died in wave {0}. Your own gear is safe.\n{1}", _wave, score?.Text));
             LastShiftPlugin.LogSource.LogInfo($"Died in wave {_wave}.");
             return;
         }
@@ -138,7 +138,7 @@ internal static class Run
                 TickChoice();
                 break;
             case Phase.Breather:
-                Hud.ShowTitle($"WAVE {_wave + 1}{(IsBossWave(_wave + 1) ? "  -  BOSS" : "")}", $"in {Math.Ceiling(_until - Time.time):0}");
+                Hud.ShowTitle(Strings.Format("WAVE {0}", _wave + 1) + (IsBossWave(_wave + 1) ? Strings.Get("  -  BOSS") : ""), Strings.Format("in {0:0}", Math.Ceiling(_until - Time.time)));
                 if (Time.time >= _until)
                 {
                     StartWave();
@@ -150,7 +150,7 @@ internal static class Run
                 Perks.Killed(me, Enemies.NewDeaths);
                 Loot.DropFrom(Enemies.NewDeaths, _wave);
                 Scoring.Fight(me, Enemies.NewDeaths);
-                Hud.ShowTitle($"WAVE {_wave}", $"{Enemies.Left} left");
+                Hud.ShowTitle(Strings.Format("WAVE {0}", _wave), Strings.Format("{0} left", Enemies.Left));
                 if (over)
                 {
                     FinishWave();
@@ -217,7 +217,7 @@ internal static class Run
         }
 
         Hud.Dim(true);
-        Hud.ShowTitle($"YOU WENT DOWN IN WAVE {_wave}", _downScore == null ? "" : $"{_downScore?.Title}\n{_downScore?.Text}");
+        Hud.ShowTitle(Strings.Format("YOU WENT DOWN IN WAVE {0}", _wave), _downScore == null ? "" : $"{_downScore?.Title}\n{_downScore?.Text}");
         var option = Time.time < _until ? -1 : HeldOption(AfterDeath.Count);
         Hud.ShowCards(AfterDeath, option, _held / HoldSeconds);
         Hud.ShowKiller(Killer.Text);
@@ -365,9 +365,9 @@ internal static class Run
     private static void TickChoice()
     {
         var mayLeave = _wave > 0 && IsBossWave(_wave);
-        var title = _wave == 0 ? "PICK YOUR FIRST GUN" : _wave == LastPlannedWave ? "YOU SURVIVED THE SHIFT" : $"WAVE {_wave} CLEARED";
-        var hint = mayLeave ? "Pick a card and go on, or hold 0 to leave with double pay" : $"Pick a card  -  {Math.Ceiling(_until - Time.time):0}";
-        Hud.ShowTitle(title, $"{hint}  -  Heals on 4, 5, 6: {Heals.Text}");
+        var title = _wave == 0 ? Strings.Get("PICK YOUR FIRST GUN") : _wave == LastPlannedWave ? Strings.Get("YOU SURVIVED THE SHIFT") : Strings.Format("WAVE {0} CLEARED", _wave);
+        var hint = mayLeave ? Strings.Get("Pick a card and go on, or hold 0 to leave with double pay") : Strings.Format("Pick a card  -  {0:0}", Math.Ceiling(_until - Time.time));
+        Hud.ShowTitle(title, Strings.Format("{0}  -  Heals on 4, 5, 6: {1}", hint, Heals.Text));
 
         // Someone who may leave can think about it for as long as they want.
         if (mayLeave)
@@ -448,7 +448,7 @@ internal static class Run
         _phase = Phase.Over;
         Hud.HideCards();
         var score = FinishScore(true);
-        Hud.ShowTitle(score?.Title ?? "SHIFT DONE", $"You survived {_wave} waves.\n{score?.Text}");
+        Hud.ShowTitle(score?.Title ?? Strings.Get("SHIFT DONE"), Strings.Format("You survived {0} waves.\n{1}", _wave, score?.Text));
         LastShiftPlugin.LogSource.LogInfo($"Leaving after wave {_wave} through {exit}.");
         game.Stop(me.ProfileId, ExitStatus.Survived, exit, 0);
     }

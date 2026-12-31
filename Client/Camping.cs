@@ -52,10 +52,14 @@ internal static class Camping
 
     private static string Text()
     {
-        var way = $"Get {Math.Ceiling(Rules.ToGo):0} m away from this spot";
-        return _stacks > 0 ? $"<color=#FF5050><b>CAMPING  x{_stacks}</b></color>\nYou are losing health. {way}"
-            : Rules.Warns ? $"<color=#FFC040><b>KEEP MOVING</b></color>\n{way}, or it starts to hurt in {Rules.SecondsLeft}"
-            : "";
+        if (!Rules.Warns)
+        {
+            return "";
+        }
+
+        var way = Strings.Format("Get {0:0} m away from this spot", Math.Ceiling(Rules.ToGo));
+        return _stacks > 0 ? Strings.Format("<color=#FF5050><b>CAMPING  x{0}</b></color>\nYou are losing health. {1}", _stacks, way)
+            : Strings.Format("<color=#FFC040><b>KEEP MOVING</b></color>\n{0}, or it starts to hurt in {1}", way, Rules.SecondsLeft);
     }
 
     /// <summary>Spread over the whole body, in the way hunger does it, which breaks no bones and draws no blood.</summary>

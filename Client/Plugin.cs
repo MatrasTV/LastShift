@@ -41,6 +41,11 @@ public class LastShiftPlugin : BasePlugin
     {
         LogSource = Log;
         _detailed = Config.Bind("Log", "Detailed", false, "Write everything that happens in a run to the log. Turn it on before you report a problem.");
+        var language = Config.Bind("Interface", "Language", "English",
+            new ConfigDescription("Language for Last Shift and Prapor's next message. / Язык интерфейса и писем Прапора.",
+                new AcceptableValueList<string>("English", "Русский")));
+        Strings.Russian = language.Value == "Русский";
+        language.SettingChanged += (_, _) => Strings.Russian = language.Value == "Русский";
         new FramePatch().Enable();
         new MapListPatch().Enable();
         new MapTimePatch().Enable();

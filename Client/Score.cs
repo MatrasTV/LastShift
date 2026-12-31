@@ -63,7 +63,7 @@ public sealed class Score
     public string Kill(Foe foe, bool head, float metres, double now)
     {
         var points = Worth(foe);
-        var text = foe switch { Foe.Boss => "BOSS KILL", Foe.Raider => "Raider", Foe.Pmc => "PMC", _ => "Scav" };
+        var text = foe switch { Foe.Boss => Strings.Get("BOSS KILL"), Foe.Raider => Strings.Get("Raider"), Foe.Pmc => Strings.Get("PMC"), _ => Strings.Get("Scav") };
         Kills++;
         if (foe == Foe.Boss)
         {
@@ -74,13 +74,13 @@ public sealed class Score
         {
             Headshots++;
             points += Worth(foe) / 2;
-            text += ", headshot";
+            text += Strings.Get(", headshot");
         }
 
         if (metres >= LongShotMetres)
         {
             points += LongShot;
-            text += $", {metres:0} m";
+            text += Strings.Format(", {0:0} m", metres);
         }
 
         _streak = now - _lastKill <= SecondsForStreak ? _streak + 1 : 1;
@@ -88,7 +88,7 @@ public sealed class Score
         if (_streak > 1)
         {
             points += Math.Min((_streak - 1) * PerStreakKill, MostStreak);
-            text += $", {_streak} in a row";
+            text += Strings.Format(", {0} in a row", _streak);
         }
 
         return Add(points, text);
@@ -105,10 +105,10 @@ public sealed class Score
     {
         Waves = wave;
         _waveSeconds = 0;
-        var lines = new List<string> { Add(wave * PerWave, $"Wave {wave} cleared") };
+        var lines = new List<string> { Add(wave * PerWave, Strings.Format("Wave {0} cleared", wave)) };
         if (clean)
         {
-            lines.Add(Add(PerCleanWave, "Not a scratch"));
+            lines.Add(Add(PerCleanWave, Strings.Get("Not a scratch")));
         }
 
         return lines;

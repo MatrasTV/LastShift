@@ -32,7 +32,9 @@ internal static class Heals
     private static int _ahead;
     private static int _extraTourniquets;
 
-    public static string Text { get; private set; } = "";
+    private static string _kit = "";
+    public static string Text => _extraTourniquets == 0 ? Strings.Get(_kit)
+        : Strings.Format("{0}, +{1} {2}", Strings.Get(_kit), _extraTourniquets, _extraTourniquets == 1 ? "tourniquet" : "tourniquets");
 
     public static bool CanSkipAhead => _wave + _ahead < Steps.Length - 1;
 
@@ -40,7 +42,7 @@ internal static class Heals
     {
         Ours.Clear();
         _wave = _ahead = _extraTourniquets = 0;
-        Text = "";
+        _kit = "";
     }
 
     public static void After(int wave)
@@ -78,7 +80,7 @@ internal static class Heals
         if (used != null)
         {
             Refill(used);
-            return $"{used.ShortName.Localized()} refilled";
+            return Strings.Format("{0} refilled", used.ShortName.Localized());
         }
 
         var grant = Gear.Stored(id);
@@ -88,7 +90,7 @@ internal static class Heals
         }
 
         Gear.Give(new() { grant });
-        return $"Found {grant.Item.ShortName.Localized()}";
+        return Strings.Format("Found {0}", grant.Item.ShortName.Localized());
     }
 
     public static bool IsOurs(Item item)
@@ -119,8 +121,7 @@ internal static class Heals
 
     private static void Update()
     {
-        var name = Steps[Math.Min(_wave + _ahead, Steps.Length - 1)].Name;
-        Text = _extraTourniquets == 0 ? name : $"{name}, +{_extraTourniquets} tourniquet{(_extraTourniquets == 1 ? "" : "s")}";
+        _kit = Steps[Math.Min(_wave + _ahead, Steps.Length - 1)].Name;
         var missing = Target();
         var carried = Singleton<GameWorld>.Instance.MainPlayer.Equipment.GetAllItems().ToManagedList().Select(item => item.Id).ToHashSet();
         Ours.RemoveAll(item => !carried.Contains(item.Id) && !Gear.IsWaiting(item));

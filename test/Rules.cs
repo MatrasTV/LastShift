@@ -72,4 +72,16 @@ Is("killer own grenade",Kl(Cause.Blast,"Me",true),"KILLED BY | YOURSELF | Your o
 Is("killer camping",Kl(Cause.Camping,"Vasya (Scav)"),"KILLED BY | CAMPING | You stayed around the same spot for too long");
 Is("killer bled",Kl(Cause.Bleeding,"Vasya (Scav)",false,"AKM","PS","head",40,1),"KILLED BY | Vasya (Scav) | You bled out after their hit | 40 m away  -  had 100% health left");
 Is("killer nobody",Kl(Cause.Bleeding),"KILLED BY | BLOOD LOSS"); Is("killer unknown",Kl(Cause.Unknown),"KILLED BY | SOMETHING UNKNOWN");
+Is("legacy score request", LastShiftServer.Prapor.Message(null,true,100,1,1,1000).EndsWith("100 points, 1 wave cleared, 1 kill. 1,000 roubles."),true);
+Is("Russian pay", LastShiftServer.Prapor.Message("ru",false,100,2,3,500).EndsWith("Пройдено волн: 2\nУбийств: 3\nВыплата: 500 руб."),true);
+Strings.Russian=true;
+Is("Russian card",Strings.Get("Tourniquet stash"),"Запас жгутов");
+Is("unknown text",Strings.Get("Unknown gun"),"Unknown gun");
+Is("Russian ammo",P(AmmoText.Describe("M855A1",49,44,1)),"M855A1 | Урон: 49, пробитие: 44 | Пробивает броню до класса 4");
+var ru=new Score();
+Is("Russian kill",ru.Kill(Foe.Pmc,true,45,100),"+350  ЧВК, в голову, 45 м");
+Is("same points",ru.Points,350);
+Is("Russian camping",Kl(Cause.Camping,""),"ПРИЧИНА СМЕРТИ | ШТРАФ ЗА КЕМПИНГ | Вы слишком долго не меняли позицию");
+Strings.Russian=false;
+Is("back to English",Strings.Get("Tourniquet stash"),"Tourniquet stash");
 Console.WriteLine(bad==0?"ALL GOOD":bad+" FAILED");
