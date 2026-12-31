@@ -23,7 +23,10 @@ internal static class Hud
     private const float CardGap = 24;
     private const float CardPadding = 18;
 
-    private sealed record CardView(Image Back, TextMeshProUGUI Kind, TextMeshProUGUI Name, TextMeshProUGUI Text, TextMeshProUGUI Key);
+    private sealed record CardView(Image Back, TextMeshProUGUI Kind, TextMeshProUGUI Name, TextMeshProUGUI Text, TextMeshProUGUI Key)
+    {
+        public readonly WeaponPreview Preview = new();
+    }
 
     private static readonly List<CardView> Cards = new();
     private static Image _titleBack;
@@ -101,13 +104,17 @@ internal static class Hud
             var view = Cards[i];
             var card = i < cards.Count ? cards[i] : null;
             view.Back.gameObject.SetActive(card != null);
-            if (card != null)
+            if (card == null)
+            {
+                view.Preview.Clear();
+            }
+            else
             {
                 view.Back.rectTransform.anchoredPosition = new Vector2((i - (cards.Count - 1) / 2f) * (CardSize.x + CardGap), 0);
                 view.Back.color = i == held ? Color.Lerp(CardColor, HeldColor, 0.3f + progress * 0.7f) : CardColor;
                 view.Kind.text = $"<color=#{card.Tint}>{Strings.Get(card.Kind)}</color>";
                 view.Name.text = Strings.Get(card.Name);
-                view.Text.text = card.GunText?.Invoke() ?? Strings.Get(card.Text);
+                view.Preview.Show(card, view.Text);
                 view.Key.text = Strings.Format("Hold <b>{0}</b>", i + 1);
             }
         }
@@ -123,6 +130,7 @@ internal static class Hud
 
         foreach (var view in Cards)
         {
+            view.Preview.Clear();
             if (view.Back != null)
             {
                 view.Back.gameObject.SetActive(false);
