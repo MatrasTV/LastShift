@@ -15,11 +15,11 @@ A mod for SPT 5.0.1. It has a client part and a server part, both in the same zi
 - Has 10 goals that unlock new cards and first guns.
 - Keeps score, with your ten best runs saved.
 - Lets you restart on the spot when you go down, without loading the map again.
-- Has Prapor pay you in roubles for every run.
+- Pays you in roubles for every run.
 
 ## Your character is safe
 
-You go in without your own gear, and the server throws the result of the raid away. You don't lose or gain items, experience or health in a run. The only thing you keep is Prapor's pay.
+You go in without your own gear, and the server throws the result of the raid away. You don't lose or gain items, experience or health in a run. The only thing you keep is the pay.
 
 ## Installation
 
@@ -90,7 +90,7 @@ You get points for kills, headshots, long shots, kills in a row, cleared waves a
 | You leave alive | 10 roubles per point |
 | You go down, then restart or give up | 5 roubles per point |
 
-The money comes in a message from Prapor. You have 30 days to collect it.
+The money comes in a message from the Shift Foreman, apart from your quest rewards. You have 30 days to collect it.
 
 ## Good to know
 

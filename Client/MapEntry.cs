@@ -99,7 +99,7 @@ internal static class MapEntry
         var best = Scoring.Best();
         panel._name.text = Title;
         panel._description.text = "The night crew never came home. Start with nothing, pick a gun, and hold the plant against wave after wave. "
-            + "After each one you choose a card: supplies, a better gun, or something that changes how you fight. Bosses come every fifth wave, and only then can you leave. Clear wave 10 to win and open the next level. Prapor pays for every run, and twice as much if you walk out alive."
+            + "After each one you choose a card: supplies, a better gun, or something that changes how you fight. Bosses come every fifth wave, and only then can you leave. Clear wave 10 to win and open the next level. The foreman pays for every run, and twice as much if you walk out alive."
             + "\n\nYour own gear stays safe, whatever happens."
             + $"\n\n{(best == null ? "No runs finished yet." : $"<color=#E0A040>Best score: {best.Points:N0} in {best.Waves} waves{(best.Level > 0 ? $", level {best.Level}" : "")}</color>")}"
             + (Career.Open == 0 ? "" : $"\nOpen: level {Career.Open} of {Levels.Highest}")

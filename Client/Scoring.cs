@@ -153,7 +153,7 @@ internal static class Scoring
             if (paid.Length == 2 && paid[0] == "paid" && int.TryParse(paid[1], out var roubles))
             {
                 LastShiftPlugin.LogSource.LogInfo($"Paid {roubles} roubles.");
-                return $"<color=#7CC47C>{roubles:N0} roubles from Prapor, in your messages</color>";
+                return $"<color=#7CC47C>{roubles:N0} roubles from the Shift Foreman, in your messages</color>";
             }
 
             throw new InvalidOperationException($"The server answered \"{answer}\".");
