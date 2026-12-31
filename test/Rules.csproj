@@ -5,6 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="..\Client\Score.cs;..\Client\PerkRules.cs;..\Client\GunList.cs;..\Client\AmmoText.cs;..\Client\HealOrder.cs" />
+    <Compile Include="..\Client\Score.cs;..\Client\PerkRules.cs;..\Client\GunList.cs;..\Client\AmmoText.cs;..\Client\HealOrder.cs;..\Client\RollCall.cs" />
   </ItemGroup>
 </Project>

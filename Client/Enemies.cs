@@ -17,6 +17,9 @@ internal static class Enemies
     private const float SecondsUntilScavsFetched = 35;
     private const float SecondsUntilOthersFetched = 15;
     private const float SecondsToArrive = 60;
+
+    // They are there within 10 seconds, or not at all.
+    private const float SecondsUntilReplaced = 13;
     private const float SecondsToLookAround = 4;
     private const float SecondsBetweenReports = 10;
     private const float FarMetres = 45;
@@ -25,7 +28,7 @@ internal static class Enemies
     private const float SprintMetres = 15;
     private const float CloseMetres = 5;
 
-    private static readonly HashSet<string> Seen = new();
+    private static readonly RollCall Wave = new();
     private static readonly Dictionary<string, Player> Alive = new();
     private static readonly HashSet<IntPtr> Ours = new();
     private static readonly HashSet<string> Credited = new();
@@ -33,26 +36,26 @@ internal static class Enemies
     private static readonly Dictionary<string, float> LastSawPlayer = new();
     private static readonly Dictionary<string, (Vector3 Place, float Time)> Routes = new();
     private static float _nextReport;
-    private static int _expected;
+    private static float _nextReplacement;
     private static float _started;
     private static float _nextOrder;
 
     /// <summary>Who of the wave died since the last look.</summary>
     public static List<Death> NewDeaths { get; } = new();
 
-    public static int Left => Alive.Count + Math.Max(0, _expected - Seen.Count);
+    public static int Left => Alive.Count + Wave.Missing().Count;
 
     public static void Send(IReadOnlyList<(string Role, int Count)> wave)
     {
-        Seen.Clear();
+        Wave.Clear();
         Alive.Clear();
-        _expected = 0;
         _started = Time.time;
+        _nextReplacement = Time.time + SecondsUntilReplaced;
         _nextOrder = 0;
         foreach (var player in Hostile())
         {
             // Whoever is still around from before counts for this wave too.
-            _expected++;
+            Wave.Want(RoleOf(player));
         }
 
         foreach (var (role, count) in wave)
@@ -60,7 +63,7 @@ internal static class Enemies
             for (var i = 0; i < count; i++)
             {
                 Send(role);
-                _expected++;
+                Wave.Want(role);
             }
         }
     }
@@ -82,7 +85,7 @@ internal static class Enemies
         foreach (var player in Hostile())
         {
             now[player.ProfileId] = player;
-            Seen.Add(player.ProfileId);
+            Wave.See(player.ProfileId, RoleOf(player));
         }
 
         foreach (var (id, player) in Alive)
@@ -100,10 +103,18 @@ internal static class Enemies
         }
 
         var age = Time.time - _started;
-        if (age > SecondsToArrive && Seen.Count < _expected)
+        var missing = Wave.Missing();
+        if (missing.Count > 0 && age > SecondsToArrive)
         {
-            LastShiftPlugin.LogSource.LogWarning($"{_expected - Seen.Count} of {_expected} enemies never arrived.");
-            _expected = Seen.Count;
+            LastShiftPlugin.LogSource.LogWarning($"{missing.Count} of {Wave.Expected} enemies never arrived.");
+            Wave.StopWaiting();
+        }
+        else if (missing.Count > 0 && Time.time >= _nextReplacement)
+        {
+            // The game sometimes makes two of them with the same id, and then the second one does not appear.
+            _nextReplacement = Time.time + SecondsUntilReplaced;
+            LastShiftPlugin.LogSource.LogInfo($"Replacing {string.Join(", ", missing)}, who did not arrive.");
+            missing.ForEach(Send);
         }
 
         if (Time.time >= _nextOrder)
@@ -112,7 +123,7 @@ internal static class Enemies
             HuntPlayer(age);
         }
 
-        return Alive.Count == 0 && Seen.Count >= _expected;
+        return Left == 0;
     }
 
     private static Death Describe(Player player)
@@ -129,6 +140,11 @@ internal static class Enemies
             LastShiftPlugin.LogSource.LogWarning($"Could not tell how an enemy died. {exception.Message.Split('\n')[0]}");
             return new(WildSpawnType.assault, false, false, 0, Vector3.zero);
         }
+    }
+
+    private static string RoleOf(Player player)
+    {
+        return player.Profile.Info.Settings.Role.ToString();
     }
 
     public static IEnumerable<Player> Hostile()
@@ -203,14 +219,13 @@ internal static class Enemies
 
     public static void Reset()
     {
-        Seen.Clear();
+        Wave.Clear();
         Alive.Clear();
         Ours.Clear();
         Credited.Clear();
         BlockedNames.Clear();
         LastSawPlayer.Clear();
         Routes.Clear();
-        _expected = 0;
     }
 
     /// <summary>Bots would otherwise stay where they are until they see or hear something.</summary>

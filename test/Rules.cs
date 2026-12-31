@@ -41,4 +41,10 @@ Is("keys surgery",K(HealOrder.Grizzly,HealOrder.Calok,HealOrder.Calok,HealOrder.
 Is("keys calok gone",K(HealOrder.Ifak,HealOrder.Tourniquet,HealOrder.Splint),"0,1,2");
 Is("keys one left",K(HealOrder.Tourniquet),"-,0,-");
 Is("keys nothing",K(),"-,-,-");
+var call=new RollCall(); call.Want("boss"); call.Want("scav"); call.Want("scav"); call.Want("scav");
+call.See("a","scav"); call.See("b","scav"); call.See("a","scav");
+Is("roll missing",string.Join(",",call.Missing()),"boss,scav");
+call.See("c","boss"); Is("roll boss came",string.Join(",",call.Missing()),"scav");
+call.See("d","scav"); call.See("e","scav"); Is("roll one too many",$"{call.Missing().Count} {call.Seen} {call.Expected}","0 5 4");
+call.Clear(); call.Want("scav"); call.Want("scav"); call.See("x","scav"); call.StopWaiting(); Is("roll gave up",$"{call.Missing().Count} {call.Expected}","0 1");
 Console.WriteLine(bad==0?"ALL GOOD":bad+" FAILED");
