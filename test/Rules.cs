@@ -47,4 +47,18 @@ Is("roll missing",string.Join(",",call.Missing()),"boss,scav");
 call.See("c","boss"); Is("roll boss came",string.Join(",",call.Missing()),"scav");
 call.See("d","scav"); call.See("e","scav"); Is("roll one too many",$"{call.Missing().Count} {call.Seen} {call.Expected}","0 5 4");
 call.Clear(); call.Want("scav"); call.Want("scav"); call.See("x","scav"); call.StopWaiting(); Is("roll gave up",$"{call.Missing().Count} {call.Expected}","0 1");
+var camp=new CampingRules(); void Stay(float seconds, float x=0, float y=0, float z=0){ for(float t=0;t<seconds-.01f;t+=.25f) camp.Tick(x,y,z,.25f); }
+camp.Tick(0,0,0,.25f); Stay(24.5f); Is("camp quiet",(camp.Warns,camp.Stacks),(false,0));
+Stay(1); Is("camp warns",(camp.Warns,camp.Stacks,camp.SecondsLeft),(true,0,10));
+Stay(10); Is("camp first stack",(camp.Stacks,camp.DamagePerSecond),(1,2f));
+Stay(10); Is("camp stacks up",camp.Stacks,3);
+Stay(5,4); Is("camp 4 m aside keeps stacking",(camp.Stacks,camp.ToGo),(4,3f));
+Stay(200); Is("camp most",camp.Stacks,CampingRules.MostStacks);
+camp.Tick(0,0,6.9f,.25f); Is("camp not far enough",camp.Stacks,CampingRules.MostStacks);
+camp.Tick(0,0,7.1f,.02f); Is("camp cleared at once",(camp.Warns,camp.Stacks),(false,0));
+Stay(36,0,0,7.1f); Is("camp new spot counts too",camp.Stacks,1);
+camp.Tick(0,3,7.1f,.02f); Is("camp other floor",camp.Stacks,0);
+camp.Reset(); camp.Tick(50,0,0,.02f); for(int i=0;i<480;i++) camp.Tick(50+3*MathF.Sin(i*.25f),0,0,.25f); Is("camp strafing does not help",camp.Stacks,CampingRules.MostStacks);
+camp.Reset(); var most=0; for(int i=0;i<480;i++){ camp.Tick(i*.25f*1.5f,0,0,.25f); most=Math.Max(most,camp.Stacks+(camp.Warns?1:0)); } Is("camp walking is fine",most,0);
+camp.Reset(); Is("camp reset",(camp.Warns,camp.Stacks),(false,0));
 Console.WriteLine(bad==0?"ALL GOOD":bad+" FAILED");

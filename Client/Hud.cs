@@ -29,6 +29,8 @@ internal static class Hud
     private static Image _titleBack;
     private static Image _scoreBack;
     private static Image _perksBack;
+    private static TextMeshProUGUI _warning;
+    private static Image _warningBack;
     private static readonly List<TextMeshProUGUI> Marks = new();
 
     public static void ShowTitle(string title, string subtitle)
@@ -48,6 +50,20 @@ internal static class Hud
         _score.text = text;
         _score.enabled = true;
         FitBack(_scoreBack, _score);
+    }
+
+    /// <summary>Nothing to say hides it.</summary>
+    public static void ShowWarning(string text)
+    {
+        if (_root == null && text.Length == 0)
+        {
+            return;
+        }
+
+        Build();
+        _warning.text = text;
+        _warning.enabled = text.Length > 0;
+        FitBack(_warningBack, _warning);
     }
 
     /// <summary>Next to the cards, and gone with them.</summary>
@@ -177,6 +193,8 @@ internal static class Hud
         _titleBack = Back(new Vector2(0.5f, 0.9f), new Vector2(0.5f, 1), new Vector2(0, 38));
         _scoreBack = Back(new Vector2(1, 0.8f), new Vector2(1, 1), new Vector2(-18, 10));
         _perksBack = Back(new Vector2(0, 0.8f), new Vector2(0, 1), new Vector2(18, 10));
+        _warningBack = Back(new Vector2(0.5f, 0.74f), new Vector2(0.5f, 0.5f), Vector2.zero);
+        _warning = Label(_root.transform, new Vector2(0.5f, 0.74f), new Vector2(1000, 90), 26);
         _title = Label(_root.transform, new Vector2(0.5f, 0.9f), new Vector2(1400, 60), 38);
         _subtitle = Label(_root.transform, new Vector2(0.5f, 0.855f), new Vector2(1400, 40), 21);
         _subtitle.alignment = TextAlignmentOptions.Top;

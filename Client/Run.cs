@@ -116,6 +116,7 @@ internal static class Run
         if (me.HealthController?.IsAlive != true)
         {
             _phase = Phase.Over;
+            Camping.Reset();
             Hud.HideCards();
             var score = FinishScore(false);
             Hud.ShowTitle(score?.Title ?? "YOUR SHIFT IS OVER", $"You died in wave {_wave}. Your own gear is safe.\n{score?.Text}");
@@ -152,6 +153,11 @@ internal static class Run
                 if (over)
                 {
                     FinishWave();
+                }
+                else
+                {
+                    // Last, because it can be what ends the run.
+                    Camping.Tick(me);
                 }
 
                 break;
@@ -200,6 +206,7 @@ internal static class Run
             // Whoever goes down with a weapon key pressed has not chosen anything.
             _mustRelease = true;
             Perks.Protect();
+            Camping.Reset();
             Hud.HideCards();
             Hud.ShowMarks(Array.Empty<(Vector2, string)>());
             Hud.ShowScore("");
@@ -319,6 +326,7 @@ internal static class Run
     private static void FinishWave()
     {
         LastShiftPlugin.Detail($"Wave {_wave} is over.");
+        Camping.Reset();
         Scoring.WaveCleared(_wave);
         Loot.WaveCleared(_wave);
         TellServer(_wave);
@@ -450,6 +458,7 @@ internal static class Run
     {
         if (_phase != Phase.Off)
         {
+            Camping.Reset();
             Hud.HideAll();
             FinishScore(false);
         }
