@@ -46,6 +46,7 @@ public class LastShiftPlugin : BasePlugin
                 new AcceptableValueList<string>("English", "Русский")));
         Strings.Russian = language.Value == "Русский";
         language.SettingChanged += (_, _) => Strings.Russian = language.Value == "Русский";
+        WaveCleanup.Configure(Config, Log);
         new FramePatch().Enable();
         new MapListPatch().Enable();
         new MapTimePatch().Enable();

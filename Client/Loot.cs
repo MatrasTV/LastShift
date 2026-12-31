@@ -196,18 +196,14 @@ internal static class Loot
         {
             var world = Singleton<GameWorld>.Instance;
             var list = world.LootList;
-            var cleared = 0;
             for (var i = 0; i < list.Count; i++)
             {
                 var body = list[i]?.TryCast<Corpse>();
-                if (body != null && body.PlayerProfileID != world.MainPlayer.ProfileId && body.gameObject.activeSelf)
+                if (body != null && body.PlayerProfileID != world.MainPlayer.ProfileId && body.gameObject.activeSelf && WaveCleanup.ShouldClear(body))
                 {
                     body.gameObject.SetActive(false);
-                    cleared++;
                 }
             }
-
-            LastShiftPlugin.Detail($"Cleared {cleared} bodies.");
         }
         catch (Exception exception)
         {

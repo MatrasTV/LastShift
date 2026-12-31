@@ -170,6 +170,11 @@ internal static class Run
     /// <returns>Whether the player lives on.</returns>
     public static bool CatchDeath(Player player, EDamageType type)
     {
+        if (OwnsRaid)
+        {
+            WaveCleanup.Capture(player);
+        }
+
         if (player?.IsYourPlayer != true || (!IsOn && _phase != Phase.Down))
         {
             return false;
@@ -320,6 +325,7 @@ internal static class Run
         _wave++;
         _phase = Phase.Fighting;
         Loot.ClearBodies();
+        WaveCleanup.AfterBodies();
         Spotter.Reset();
         var wave = Wave(_wave);
         if (Perks.Has(Perk.Overtime))
@@ -478,6 +484,7 @@ internal static class Run
         _phase = Phase.Off;
         _wave = 0;
         _cards = new();
+        WaveCleanup.EndRaid();
         Enemies.Reset();
         Perks.Reset();
         Gear.Reset();
