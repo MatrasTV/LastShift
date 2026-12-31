@@ -22,24 +22,33 @@ internal static class Scoring
     private static float _health;
     private static bool _clean;
     private static int _best;
+    private static bool _pistolBoss;
 
     public static void Start()
     {
-        _score = new();
+        _score = new() { Factor = Levels.Factor(Career.Level) };
+        _pistolBoss = false;
+        Career.RunStarts();
         _best = Best()?.Points ?? 0;
         Lines.Clear();
     }
 
     public static Result Best()
     {
+        return All().FirstOrDefault();
+    }
+
+    /// <summary>The best runs, best first.</summary>
+    public static List<Result> All()
+    {
         try
         {
-            return Board.Load().FirstOrDefault();
+            return Board.Load();
         }
         catch (Exception exception)
         {
             LastShiftPlugin.LogSource.LogError($"Could not read the best scores. {exception.Message}");
-            return null;
+            return new();
         }
     }
 
@@ -62,13 +71,29 @@ internal static class Scoring
             if (line != null)
             {
                 Say(line);
+                Career.Killed();
+                _pistolBoss |= FoeOf(death.Role) == Foe.Boss && Cards.Gun?.Pistol == true;
+                Career.Check(FactsNow());
             }
         }
+    }
+
+    /// <summary>The last planned wave is over.</summary>
+    public static void Won()
+    {
+        Career.Won();
+        Career.Check(FactsNow() with { WonLevel = Career.Level });
+    }
+
+    private static Facts FactsNow()
+    {
+        return new(_score.Waves, _score.Headshots, _score.Bosses, _score.BestStreak, _score.LongShots, _score.CleanWaves, _pistolBoss);
     }
 
     public static void WaveCleared(int wave)
     {
         _score.WaveCleared(wave, _clean).ForEach(Say);
+        Career.Check(FactsNow());
     }
 
     public static void Show()
@@ -92,7 +117,8 @@ internal static class Scoring
             return null;
         }
 
-        var result = _score.Finish(survived, DateTime.Now);
+        var result = _score.Finish(survived, DateTime.Now, Career.Level);
+        Career.Save();
         _score = null;
         if (result.Points == 0)
         {
@@ -113,7 +139,7 @@ internal static class Scoring
         var pay = Report(result);
         var rank = place == 1 ? "  -  NEW BEST" : place > 1 ? $"  -  number {place} of your best" : "";
         return ($"SCORE {result.Points:N0}{rank}",
-            $"{result.Waves} waves, {result.Kills} kills, {result.Headshots} headshots, {result.Bosses} bosses, {result.Seconds / 60}:{result.Seconds % 60:00} of fighting{(survived ? ", +25% for leaving alive" : "")}\n{pay}");
+            $"{(result.Level > 0 ? $"Level {result.Level}, " : "")}{result.Waves} waves, {result.Kills} kills, {result.Headshots} headshots, {result.Bosses} bosses, {result.Seconds / 60}:{result.Seconds % 60:00} of fighting{(survived ? ", +25% for leaving alive" : "")}\n{pay}");
     }
 
     /// <summary>The server pays by mail, right away, so that a restart pays for the run before it.</summary>

@@ -13,6 +13,7 @@ internal sealed record Card(string Kind, string Tint, string Name, string Text, 
 internal static class Cards
 {
     private const double LuckyChance = 0.12;
+    private const double CharmedChance = 0.4;
     private const string Green = "7CC47C";
     private const string Blue = "7CA8E0";
     private const string Orange = "E0A040";
@@ -36,6 +37,8 @@ internal static class Cards
     // The usual place first.
     private static readonly EquipmentSlot[] LongSlots = { EquipmentSlot.FirstPrimaryWeapon, EquipmentSlot.SecondPrimaryWeapon, EquipmentSlot.Holster };
     private static readonly EquipmentSlot[] PistolSlots = { EquipmentSlot.Holster, EquipmentSlot.FirstPrimaryWeapon, EquipmentSlot.SecondPrimaryWeapon };
+    // The first ones in the list of curses.
+    private const int MildCurses = 5;
     private static readonly HashSet<string> Used = new();
     private static readonly List<string> Taken = new();
     private static readonly Random Random = new();
@@ -77,17 +80,41 @@ internal static class Cards
 
     public static List<Card> FirstGuns()
     {
-        return GunList.All.Where(gun => gun.Step == 0).OrderBy(_ => Random.Next()).Take(3).Select(gun => GunCard("FIRST GUN", Blue, gun)).ToList();
+        // The last one is an unlocked one, or they would hardly ever come up.
+        var guns = GunList.All.Where(gun => gun.Step == 0).OrderBy(_ => Random.Next()).Take(3).ToList();
+        var unlocked = Career.OpenGuns();
+        if (unlocked.Count > 0)
+        {
+            var name = unlocked[Random.Next(unlocked.Count)];
+            guns[^1] = GunList.All.First(gun => gun.Name == name);
+        }
+
+        return guns.ConvertAll(gun => GunCard("FIRST GUN", Blue, gun));
+    }
+
+    /// <summary>One that can be survived with the first gun.</summary>
+    public static Card StartingCurse()
+    {
+        var card = Curses()[Random.Next(MildCurses)];
+        card.Taken();
+        Remember(card);
+        return card;
     }
 
     public static List<Card> Offer(int wave)
     {
-        return new()
+        var cards = new List<Card>
         {
             Pick(Random.Next(2) == 0 ? Supplies(wave) : Survival()),
             NextGun(wave),
             Pick(Wild())
         };
+        if (Career.Has(Rule.TwoCards))
+        {
+            cards.RemoveAt(Random.Next(cards.Count));
+        }
+
+        return cards;
     }
 
     /// <summary>Also says how far the guns are, from 0 to 6.</summary>
@@ -98,14 +125,14 @@ internal static class Cards
 
     private static Card Pick(List<Card> cards)
     {
-        var free = cards.Where(card => !Used.Contains(card.Name)).ToList();
+        var free = cards.Where(card => !Used.Contains(card.Name) && !Career.IsLocked(card.Name)).ToList();
         return free[Random.Next(free.Count)];
     }
 
     private static Card NextGun(int wave)
     {
         var step = StepAfter(wave);
-        var lucky = step < 6 && Random.NextDouble() < LuckyChance;
+        var lucky = step < 6 && Random.NextDouble() < (Perks.Has(Perk.LuckyCharm) ? CharmedChance : LuckyChance);
         var guns = GunList.All.Where(gun => gun.Step == (lucky ? step + 1 : step)).ToList();
         var free = guns.Where(gun => !Used.Contains(gun.Name)).ToList();
         var gun = (free.Count > 0 ? free : guns)[Random.Next(free.Count > 0 ? free.Count : guns.Count)];
@@ -148,7 +175,9 @@ internal static class Cards
             Lasting("Armorer", "Your armor is repaired after every wave.", Perk.Armorer),
             Lasting("Bandolier", "Two more spare magazines, or twice the loose rounds, in every refill.", Perk.Bandolier),
             Lasting("Scrounger", "Enemies drop ammo and heals twice as often.", Perk.Scrounger),
-            Lasting("Grenadier", "Two F-1 grenades after every wave.", Perk.Grenadier)
+            Lasting("Grenadier", "Two F-1 grenades after every wave.", Perk.Grenadier),
+            Lasting("Second life", "The first time you go down, you get up again with full health.", Perk.SecondLife),
+            Lasting("Lucky charm", "Lucky finds, which are better guns, come up three times as often.", Perk.LuckyCharm)
         };
     }
 
@@ -187,7 +216,8 @@ internal static class Cards
             Lasting("Scavenger", "Every kill puts 10 rounds in your magazine.", Perk.Scavenger),
             Lasting("Headhunter", "A headshot kill fills your magazine and heals you.", Perk.Headhunter),
             Lasting("Shockwave", "Whoever dies hurts the enemies within 8 metres.", Perk.Shockwave),
-            Lasting("Executioner", "Enemies below a quarter of their health drop dead.", Perk.Executioner)
+            Lasting("Executioner", "Enemies below a quarter of their health drop dead.", Perk.Executioner),
+            Lasting("Reaper", "Every kill adds 2% damage, up to 50%.", Perk.Reaper)
         };
         if (Perks.AutoSearFits())
         {
@@ -226,6 +256,16 @@ internal static class Cards
             {
                 Perks.Toughen(1.4f);
                 Scoring.Multiply(2);
+            }, true),
+            new(kind, Red, "Hunted", "Tagilla joins every wave, and you get 50% more points.", new(), () =>
+            {
+                Perks.Add(Perk.Hunted);
+                Scoring.Multiply(1.5);
+            }, true),
+            new(kind, Red, "All in", "Triple damage, but you take twice as much as well.", new(), () =>
+            {
+                Perks.Damage *= 3;
+                Perks.Toughen(2);
             }, true)
         };
     }

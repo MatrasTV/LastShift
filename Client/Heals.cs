@@ -34,7 +34,9 @@ internal static class Heals
 
     public static string Text { get; private set; } = "";
 
-    public static bool CanSkipAhead => _wave + _ahead < Steps.Length - 1;
+    private static int Step => Math.Clamp(_wave + _ahead - (Career.Has(Rule.WeakHeals) ? Levels.WavesBehind : 0), 0, Steps.Length - 1);
+
+    public static bool CanSkipAhead => Step < Steps.Length - 1;
 
     public static void Reset()
     {
@@ -103,7 +105,7 @@ internal static class Heals
 
     private static List<string> Target()
     {
-        return Steps[Math.Min(_wave + _ahead, Steps.Length - 1)].Ids.Concat(Enumerable.Repeat(Tourniquet, _extraTourniquets)).ToList();
+        return Steps[Step].Ids.Concat(Enumerable.Repeat(Tourniquet, _extraTourniquets)).ToList();
     }
 
     private static bool IsUsed(Item item)
@@ -119,7 +121,7 @@ internal static class Heals
 
     private static void Update()
     {
-        var name = Steps[Math.Min(_wave + _ahead, Steps.Length - 1)].Name;
+        var name = Steps[Step].Name;
         Text = _extraTourniquets == 0 ? name : $"{name}, +{_extraTourniquets} tourniquet{(_extraTourniquets == 1 ? "" : "s")}";
         var missing = Target();
         var carried = Singleton<GameWorld>.Instance.MainPlayer.Equipment.GetAllItems().ToManagedList().Select(item => item.Id).ToHashSet();

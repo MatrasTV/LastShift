@@ -78,10 +78,10 @@ internal static class Hud
     }
 
     /// <summary>Next to the cards, and gone with them.</summary>
-    public static void ShowPerks(string perks)
+    public static void ShowList(string text)
     {
         Build();
-        _perks.text = perks.Length == 0 ? "" : $"<b>YOUR PERKS</b>\n{perks}";
+        _perks.text = text;
         _perks.enabled = true;
         FitBack(_perksBack, _perks);
     }
@@ -218,7 +218,7 @@ internal static class Hud
         _score.rectTransform.anchoredPosition = new Vector2(-30, 0);
         _score.alignment = TextAlignmentOptions.TopRight;
         _score.enabled = false;
-        _perks = Label(_root.transform, new Vector2(0, 0.8f), new Vector2(300, 700), 17);
+        _perks = Label(_root.transform, new Vector2(0, 0.8f), new Vector2(262, 700), 17);
         _perks.rectTransform.pivot = new Vector2(0, 1);
         _perks.rectTransform.anchoredPosition = new Vector2(30, 0);
         _perks.alignment = TextAlignmentOptions.TopLeft;
