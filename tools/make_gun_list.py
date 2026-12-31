@@ -15,7 +15,9 @@ G={0:"""TT-33=571a12c42459771f627b58a0;Makarov PM=5448bd6b4bdc2dfc2f8b4569;MP-44
 5:"""Magpul AK-74N=@AK74MOE;Zenitco AK-74M=@AK74M_zenitco;M4A1 SOPMOD=@M4A1_Sopmod_Block_1;M4A1 SpecOps=@M4A1_SpecOps;M4A1 LVOA=@M4A1_LVOA;M16A1 carbine=@m727_std;Silenced MPX=@mpx_sd_mid_range;MP5 SilentOps=@MP5_SilentOps;MP7 DEVGRU=@MP7_DEVGRU;P90 DEVGRU=@P90_Devgru;Zenit Vityaz=@vityaz_zenit;Kiba's PP-19=@PP19_kiba;G36C=@G36_C;AUG A3 CQB=@AUG_A3_CQB;SR-2M tactical=@SR2M_TAC;AS VAL with Cobra=@AS_Val_Cobra;SR-3M=651450ce0e00edc794068371;SA58 modded=@SA58_AP;Mk47 Mutant=606587252535c57a13424cfd;SCAR-L CQC=@SCARL MK16 CQC;AK-104 T-SAW=@AK104_T-SAW;RPK-style AK-104=@RPKT;Vector .45=5fb64bc92b1b027b1f50bcf2;Automatic Saiga-12=674fe9a75e51f1c47c04ec23;Short RPD=@rpd_short;Velociraptor .300=674d6121c09f69dfb201a888;New Year AKM=@AKM 2017 new year""",
 6:"""SAI M4A1=@M4_sai;USASOC M4A1=@M4A1_USASOC1;Block II M4A1=@m4_block_2_customized;Birdeye's M4A1=@birdeye_m4;Hera Arms M4A1=@m4_hera_arms;M16A1 marksman=@mk12mod1_std;Big Pipe's MCX=@bigpipe_mcx;Knight's SCAR-H=@scar_h_knight;Custom SCAR-H=@scar_h_knight_modded;Knight's Mk47=@knight_mk47;Knight's MDR .308=@knight_mdr308;HK 416=5bb2475ed4351e00853264e3;Birdeye's SR-25=@birdeye_sr25;HK G28=@G28 DEFAULT;Birdeye's RSASS=@birdeye_rsass;AS VAL MOD.4=@nb_val_mod4_future_soldier;SPEAR 6.8=@sig_mcx_spear_cqb;ASh-12=5cadfbf7ae92152ac412eeef;PKM Zenit=@PKM_Zenit;PKP Zenit=@PKP_Zenit;M60E6=@m60e6_default;RPD=6513ef33e06849f06c0957ca;AXMC .338=627e14b21713922ded6f2c15;Thermal AKM=@akm_kreb_thermal_silenced"""}
 PEN={0:18,1:24,2:30,3:33,4:40,5:46,6:56}
-ammo=[i for i,x in items.items() if x['_parent']=='5485a8684bdc2da71d8b4567' and x['_props'].get('Damage')]
+# Volna-R is rubber. By its numbers alone it looks like any other weak buckshot.
+RUBBER={'5f647fd3f6e4ab66c82faed6'}
+ammo=[i for i,x in items.items() if x['_parent']=='5485a8684bdc2da71d8b4567' and x['_props'].get('Damage') and i not in RUBBER]
 A={i:items[i]['_props'] for i in ammo}
 def allowed(slots):
     s=set()
@@ -60,6 +62,8 @@ for step,txt in G.items():
             best=max(buck or c,key=lambda a:(A[a]['PenetrationPower']<=(3 if step<4 else 40), A[a]['PenetrationPower'] if step>=4 else A[a]['Damage']*A[a].get('ProjectileCount',1)*-abs(1)))
         else:
             best=min(c,key=lambda a:(abs(A[a]['PenetrationPower']-t),-A[a]['Damage']))
+        # The 23 mm has only three rounds, so it gets its strongest buckshot, Shrapnel-10.
+        if A[best].get('Caliber')=='Caliber23x75': best='5e85a9a6eacf8c039e4e2ac1'
         b=sorted(boxes.get(best,[]))
         box=b[0][1] if b else None
         used.add((best,box))

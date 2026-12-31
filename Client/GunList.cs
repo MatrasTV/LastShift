@@ -56,7 +56,7 @@ internal static class GunList
         new(2, "MP-155", "606dae0ab0e443224b421bb7", "60b7c28ee53e4c5c8945dd73", "5d6e6772a4b936088465b17c", "65702426cfc010a0f50069f8", 0, false, null),
         new(2, "Benelli M3", "6259b864ebedf17603599e88", "62975de85c32d414f8797433", "5d6e6772a4b936088465b17c", "65702426cfc010a0f50069f8", 0, false, null),
         new(2, "Saiga-12K", "576165642459773c7a400233", "58414a052459775a2b6d9f1e", "5d6e6772a4b936088465b17c", "65702426cfc010a0f50069f8", 5, false, null),
-        new(2, "KS-23M", "5e848cc2988a8701445df1e8", "5f6771214ef1ca4f4e1b8a06", "5f647fd3f6e4ab66c82faed6", "65702426cfc010a0f50069f8", 0, false, null),
+        new(2, "KS-23M", "5e848cc2988a8701445df1e8", "5f6771214ef1ca4f4e1b8a06", "5e85a9a6eacf8c039e4e2ac1", "657024aebfc87b3a3409322f", 0, false, null),
         new(2, "Breacher M870", "5a7828548dc32e5a9c28b516", "5af08d1c86f774223a7aa1b4", "5d6e6772a4b936088465b17c", "65702426cfc010a0f50069f8", 0, false, null),
         new(2, "Desert Eagle .50", "669fa39b48fc9f8db6035a0c", "66b0935ad11b1e4a1e1c9c04", "66a0d1e0ed648d72fe064d06", "676009ddb623f3b8ba079419", 5, true, null),
         new(2, "RSh-12 revolver", "633ec7c2a6918cb895019c6c", "639868a207a3eb0207197bb5", "5cadf6ddae9215051e1c23b2", "6570241bcfc010a0f50069f5", 0, true, null),
