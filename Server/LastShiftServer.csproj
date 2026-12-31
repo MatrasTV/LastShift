@@ -13,6 +13,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Client\ClosedAreas.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="SPTarkov.Server.Core">
       <HintPath>$(SPTPath)\SPT_Runtime\SPTarkov.Server.Core.dll</HintPath>
       <Private>false</Private>

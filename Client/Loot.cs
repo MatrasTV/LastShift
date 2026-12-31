@@ -189,6 +189,32 @@ internal static class Loot
         }
     }
 
+    /// <summary>Every body costs the game time, and nobody needs them. They are only switched off, because the game still looks at some of its dead later.</summary>
+    public static void ClearBodies()
+    {
+        try
+        {
+            var world = Singleton<GameWorld>.Instance;
+            var list = world.LootList;
+            var cleared = 0;
+            for (var i = 0; i < list.Count; i++)
+            {
+                var body = list[i]?.TryCast<Corpse>();
+                if (body != null && body.PlayerProfileID != world.MainPlayer.ProfileId && body.gameObject.activeSelf)
+                {
+                    body.gameObject.SetActive(false);
+                    cleared++;
+                }
+            }
+
+            LastShiftPlugin.Detail($"Cleared {cleared} bodies.");
+        }
+        catch (Exception exception)
+        {
+            LastShiftPlugin.LogSource.LogWarning($"Could not clear the bodies. {exception}");
+        }
+    }
+
     /// <summary>The guns the dead let go of, and whatever else lies around. What the player threw away on purpose stays.</summary>
     private static void CleanFloor()
     {

@@ -61,4 +61,6 @@ camp.Tick(0,3,7.1f,.02f); Is("camp other floor",camp.Stacks,0);
 camp.Reset(); camp.Tick(50,0,0,.02f); for(int i=0;i<480;i++) camp.Tick(50+3*MathF.Sin(i*.25f),0,0,.25f); Is("camp strafing does not help",camp.Stacks,CampingRules.MostStacks);
 camp.Reset(); var most=0; for(int i=0;i<480;i++){ camp.Tick(i*.25f*1.5f,0,0,.25f); most=Math.Max(most,camp.Stacks+(camp.Warns?1:0)); } Is("camp walking is fine",most,0);
 camp.Reset(); Is("camp reset",(camp.Warns,camp.Stacks),(false,0));
+foreach(var (n,x,y,z,on) in new[]{("yard spawn",10.5f,0f,-43.6f,true),("gate_o spawn",12.6f,1.2f,52.7f,true),("gate_o spawn 2",10.2f,1.1f,58.8f,true),("office upstairs",15.2f,4.6f,47.5f,false),("office ground",20f,1.1f,44f,false),
+ ("main hall",8.1f,.1f,-8.6f,false),("hall by the yard door",16.7f,.1f,-35f,false),("yard lobby",16f,.1f,-39f,false),("lab corridor",30f,0f,-39.5f,false),("gate 13 hall",45f,.2f,-48f,false),("gate m tunnel",-19.3f,.3f,-38.5f,false),("office stairs",9f,2.8f,42.5f,false),("north west hall",2f,1.1f,63f,false)}) Is("closed: "+n,ClosedAreas.Contain(x,y,z),on);
 Console.WriteLine(bad==0?"ALL GOOD":bad+" FAILED");

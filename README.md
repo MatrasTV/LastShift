@@ -63,6 +63,8 @@ The money comes in a message from Prapor. You have 30 days to collect it.
 - Magazines fill and empty instantly during a run.
 - Every wave starts with full health: destroyed limbs, bleeds and fractures are healed too.
 - You don't get hungry or thirsty.
+- The two outside areas, the south yard and the loading area at Gate_o, are closed.
+- Bodies disappear when the next wave starts, which keeps long runs smooth.
 - Camping hurts. After 25 seconds around the same spot you get a warning, and 10 seconds later you start losing health, more and more until you get 7 meters away. A floor up or down counts too.
 - A raid lasts up to 4 hours, so there is time for many runs.
 - Closing the game in the middle of a run pays nothing.

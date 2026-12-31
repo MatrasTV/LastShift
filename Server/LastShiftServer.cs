@@ -256,6 +256,9 @@ public sealed class RaidStartPatch : AbstractPatch
         map.BossLocationSpawn = [];
         map.Transits = [];
 
+        // Nobody starts in the areas that the client closes.
+        map.SpawnPointParams = map.SpawnPointParams.Where(point => !LastShift.ClosedAreas.Contain((float)point.Position.X, (float)point.Position.Y, (float)point.Position.Z)).ToList();
+
         // Only the crates themselves stay, without what is in them. The game wants to know about those.
         map.Loot = map.Loot.Where(spot => spot.IsContainer).Select(spot => spot with { Items = spot.Items.Take(1).ToList() }).ToList();
         map.OldSpawn = false;

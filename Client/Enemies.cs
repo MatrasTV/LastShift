@@ -270,6 +270,14 @@ internal static class Enemies
             return $"{role} {distance:0} m, did not know the player";
         }
 
+        if (Yards.IsClosed(player.Position))
+        {
+            bot.StopMove();
+            bot.Mover.AllowTeleport();
+            bot.Mover.Teleport(FindPlace(me, out var inside) ? inside : Yards.Inside);
+            return $"{role} {distance:0} m, brought inside";
+        }
+
         if (enemy.IsVisible)
         {
             // From here on the game's own fighting is better.
@@ -332,6 +340,7 @@ internal static class Enemies
             var spot = me.Position + new Vector3(Mathf.Cos(angle), 0, Mathf.Sin(angle)) * UnityEngine.Random.Range(25f, 40f);
             if (NavMesh.SamplePosition(spot, out var ground, 6, NavMesh.AllAreas)
                 && Vector3.Distance(ground.position, me.Position) > 20
+                && !Yards.IsClosed(ground.position)
                 && Physics.Linecast(me.Position + Vector3.up * 1.6f, ground.position + Vector3.up * 1.5f, LayerMask.GetMask("HighPolyCollider", "LowPolyCollider", "Terrain"))
                 && NavMesh.CalculatePath(ground.position, me.Position, NavMesh.AllAreas, path)
                 && path.status == NavMeshPathStatus.PathComplete)

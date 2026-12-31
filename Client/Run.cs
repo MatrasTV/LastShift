@@ -124,6 +124,7 @@ internal static class Run
             return;
         }
 
+        Yards.Tick(me);
         Gear.Tick(me);
         HealKeys.Tick(me);
         Body.Tick(me);
@@ -185,6 +186,7 @@ internal static class Run
 
     private static void Begin()
     {
+        Yards.Close();
         Scoring.Start();
         Gear.Give(Cards.StartingGear());
         Heals.After(_wave);
@@ -311,6 +313,7 @@ internal static class Run
     {
         _wave++;
         _phase = Phase.Fighting;
+        Loot.ClearBodies();
         var wave = Wave(_wave);
         if (Perks.Has(Perk.Overtime))
         {
@@ -463,6 +466,7 @@ internal static class Run
             FinishScore(false);
         }
 
+        Yards.Open();
         _phase = Phase.Off;
         _wave = 0;
         _cards = new();
