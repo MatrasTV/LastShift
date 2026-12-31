@@ -213,7 +213,7 @@ internal static class Enemies
     {
         if (BlockedNames.Add(what ?? "someone"))
         {
-            LastShiftPlugin.LogSource.LogInfo($"Kept the game's own {what} out.");
+            LastShiftPlugin.Detail($"Kept the game's own {what} out.");
         }
     }
 
@@ -255,7 +255,7 @@ internal static class Enemies
         if (Time.time >= _nextReport)
         {
             _nextReport = Time.time + SecondsBetweenReports;
-            LastShiftPlugin.LogSource.LogInfo($"Enemies: {string.Join("; ", report)}.");
+            LastShiftPlugin.Detail($"Enemies: {string.Join("; ", report)}.");
         }
     }
 

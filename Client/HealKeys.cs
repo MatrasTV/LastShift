@@ -82,7 +82,7 @@ internal static class HealKeys
 
             Placed.Add(heal.Id);
             me.InventoryController.RunNetworkTransaction(operation);
-            LastShiftPlugin.LogSource.LogInfo($"{heal.ShortName.Localized()} is on {Keys[i]}.");
+            LastShiftPlugin.Detail($"{heal.ShortName.Localized()} is on {Keys[i]}.");
 
             // One at a time, because the game may not be done with this one yet.
             _next = 0;

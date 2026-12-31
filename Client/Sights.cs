@@ -51,7 +51,7 @@ internal static class Sights
             slot.AddWithoutRestrictions(part);
         }
 
-        LastShiftPlugin.LogSource.LogInfo($"Put a sight on {gun.Name}.");
+        LastShiftPlugin.Detail($"Put a sight on {gun.Name}.");
     }
 
     private static Slot FreeSlot(Item weapon, Item part)

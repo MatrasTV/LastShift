@@ -316,7 +316,7 @@ internal static class Run
 
     private static void FinishWave()
     {
-        LastShiftPlugin.LogSource.LogInfo($"Wave {_wave} is over.");
+        LastShiftPlugin.Detail($"Wave {_wave} is over.");
         Scoring.WaveCleared(_wave);
         Loot.WaveCleared(_wave);
         TellServer(_wave);
@@ -338,7 +338,7 @@ internal static class Run
             Gear.Load(card.Items);
         }
 
-        LastShiftPlugin.LogSource.LogInfo($"Offered: {string.Join(", ", cards.ConvertAll(card => card.Name))}.");
+        LastShiftPlugin.Detail($"Offered: {string.Join(", ", cards.ConvertAll(card => card.Name))}.");
     }
 
     private static void TickChoice()
@@ -378,7 +378,7 @@ internal static class Run
 
     private static void Take(Card card)
     {
-        LastShiftPlugin.LogSource.LogInfo($"Picked: {card.Name}.");
+        LastShiftPlugin.Detail($"Picked: {card.Name}.");
         Hud.HideCards();
         _phase = Phase.Breather;
         _until = Time.time + SecondsBeforeWave;

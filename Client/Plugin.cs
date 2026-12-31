@@ -2,6 +2,7 @@ using System;
 using EFT.Animations.NewRecoil;
 using System.Reflection;
 using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 using Comfort.Common;
@@ -19,15 +20,27 @@ using UnityEngine;
 namespace LastShift;
 
 /// <summary>A run on Factory: waves of enemies, and one of three cards to pick between them.</summary>
-[BepInPlugin("com.vttodorov.lastshift", "Last Shift", "1.0.0")]
+[BepInPlugin("com.vttodorov.lastshift", "VTTodorov-LastShift", "1.0.0")]
 [BepInDependency("com.sptushonka.core", "~5.0.0")]
 public class LastShiftPlugin : BasePlugin
 {
+    private static ConfigEntry<bool> _detailed;
+
     internal static ManualLogSource LogSource { get; private set; }
+
+    /// <summary>For finding out what went wrong. Too much for everyone's log.</summary>
+    internal static void Detail(string text)
+    {
+        if (_detailed.Value)
+        {
+            LogSource.LogInfo(text);
+        }
+    }
 
     public override void Load()
     {
         LogSource = Log;
+        _detailed = Config.Bind("Log", "Detailed", false, "Write everything that happens in a run to the log. Turn it on before you report a problem.");
         new FramePatch().Enable();
         new MapListPatch().Enable();
         new MapTimePatch().Enable();
@@ -210,7 +223,7 @@ public class BrainPatch : ModulePatch
         if (__state != null)
         {
             __instance._owner.Profile.Info.Settings.Role = __state.Value;
-            LastShiftPlugin.LogSource.LogInfo($"{__state} thinks like {__instance.BaseBrain?.ShortName()}.");
+            LastShiftPlugin.Detail($"{__state} thinks like {__instance.BaseBrain?.ShortName()}.");
         }
     }
 }
@@ -324,7 +337,7 @@ public class LoadMagazinePatch : ModulePatch
     {
         if (IsQuick(__instance._inventoryController))
         {
-            LastShiftPlugin.LogSource.LogInfo($"Loading {__instance._count} rounds at once instead of {__instance._cooldown:0.00} s each.");
+            LastShiftPlugin.Detail($"Loading {__instance._count} rounds at once instead of {__instance._cooldown:0.00} s each.");
             __instance._loadOneAmmoSpeed = Speed;
             __instance._cooldown = FirstWait;
         }
@@ -367,7 +380,7 @@ public class UnloadMagazinePatch : ModulePatch
     {
         if (LoadMagazinePatch.IsQuick(__instance._inventoryController))
         {
-            LastShiftPlugin.LogSource.LogInfo($"Unloading {__instance._count} rounds at once instead of {__instance._cooldown:0.00} s each.");
+            LastShiftPlugin.Detail($"Unloading {__instance._count} rounds at once instead of {__instance._cooldown:0.00} s each.");
             __instance._loadOneAmmoSpeed = LoadMagazinePatch.Speed;
             __instance._cooldown = LoadMagazinePatch.FirstWait;
         }

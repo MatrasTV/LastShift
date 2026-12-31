@@ -58,7 +58,7 @@ internal static class Scoring
         foreach (var death in deaths)
         {
             var line = death.ByPlayer ? _score.Kill(FoeOf(death.Role), death.Head, death.Metres, Time.time) : null;
-            LastShiftPlugin.LogSource.LogInfo($"Death: {death}. {line ?? "Not by the player, no points."}");
+            LastShiftPlugin.Detail($"Death: {death}. {line ?? "Not by the player, no points."}");
             if (line != null)
             {
                 Say(line);

@@ -134,7 +134,7 @@ internal static class Gear
             }
         }
 
-        LastShiftPlugin.LogSource.LogInfo($"Put {count} worn items and the pockets' contents aside for this raid.");
+        LastShiftPlugin.Detail($"Put {count} worn items and the pockets' contents aside for this raid.");
     }
 
     public static Item Create(string templateId)
@@ -569,7 +569,7 @@ var ammo = Create(gun.Ammo).Cast<Ammo>();
             }
 
             me.InventoryController.AddAndRaiseEvents(grant.Item, slot.CreateItemAddress());
-            LastShiftPlugin.LogSource.LogInfo($"{grant.Item.StringTemplateId} is in {name}: {slot.ContainedItem != null}, examined: {me.Profile.Examined(grant.Item)}.");
+            LastShiftPlugin.Detail($"{grant.Item.StringTemplateId} is in {name}: {slot.ContainedItem != null}, examined: {me.Profile.Examined(grant.Item)}.");
             if (slot.ContainedItem == null)
             {
                 refused = true;
@@ -669,7 +669,7 @@ var ammo = Create(gun.Ammo).Cast<Ammo>();
     {
         return (Action<IResult>)(result =>
         {
-            LastShiftPlugin.LogSource.LogInfo(result == null || result.Succeed ? $"{what} worked." : $"{what} failed: {result.Error}");
+            LastShiftPlugin.Detail(result == null || result.Succeed ? $"{what} worked." : $"{what} failed: {result.Error}");
         });
     }
 
@@ -718,7 +718,7 @@ var ammo = Create(gun.Ammo).Cast<Ammo>();
                         return;
                     }
 
-                    LastShiftPlugin.LogSource.LogInfo($"Removing {item.StringTemplateId} {(worked ? "worked" : $"failed: {result.Error}")} after {tries + 1} tries.");
+                    LastShiftPlugin.Detail($"Removing {item.StringTemplateId} {(worked ? "worked" : $"failed: {result.Error}")} after {tries + 1} tries.");
                 }));
             }
         }
@@ -743,7 +743,7 @@ var ammo = Create(gun.Ammo).Cast<Ammo>();
             }
 
             search.InvokeItemSearched(bag);
-            LastShiftPlugin.LogSource.LogInfo($"Opened {bag.StringTemplateId} in {name}: {search.IsSearched(bag)}.");
+            LastShiftPlugin.Detail($"Opened {bag.StringTemplateId} in {name}: {search.IsSearched(bag)}.");
         }
     }
 

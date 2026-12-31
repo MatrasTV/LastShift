@@ -67,6 +67,10 @@ The money comes in a message from Prapor. You have 30 days to collect it.
 - Made for single player. It has not been tested with Fika.
 - Mods that change enemy spawns on Factory may get in the way.
 
+## Reporting a problem
+
+Set `Detailed = true` in `BepInEx/config/com.vttodorov.lastshift.cfg`, play until it happens again, and include `BepInEx/LogOutput.log` in your report.
+
 ## Building from source
 
 You need the .NET 10 SDK and an SPT 5.0.1 installation that has been started at least once, because the first start creates `BepInEx/interop`.

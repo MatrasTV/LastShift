@@ -26,7 +26,7 @@ namespace LastShiftServer;
 public sealed class LastShiftMetadata : IModMetadata
 {
     public string ModGuid { get; init; } = "com.vttodorov.lastshift";
-    public string Name { get; init; } = "Last Shift";
+    public string Name { get; init; } = "LastShift";
     public string Author { get; init; } = "VTTodorov";
     public List<string> Contributors { get; init; }
     public SemanticVersioning.Version Version { get; init; } = new("1.0.0");

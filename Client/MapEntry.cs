@@ -73,7 +73,7 @@ internal static class MapEntry
             if (chosen != _chosen)
             {
                 _chosen = chosen;
-                LastShiftPlugin.LogSource.LogInfo($"{(chosen ? "Chosen" : "No longer chosen")} on the map.");
+                LastShiftPlugin.Detail($"{(chosen ? "Chosen" : "No longer chosen")} on the map.");
             }
         }
     }
@@ -112,7 +112,7 @@ internal static class MapEntry
         entry.IconX = IconX;
         entry.IconY = IconY;
         entry.DisabledForScav = true;
-        LastShiftPlugin.LogSource.LogInfo("Last Shift is on the map.");
+        LastShiftPlugin.Detail("Last Shift is on the map.");
         return entry;
     }
 }

@@ -149,7 +149,7 @@ internal static class Loot
             Since = Time.time,
             Loading = Gear.Load(new() { new Grant(item, null) })
         });
-        LastShiftPlugin.LogSource.LogInfo($"Dropped {(heal == null ? "ammo" : $"heal {heal}")}.");
+        LastShiftPlugin.Detail($"Dropped {(heal == null ? "ammo" : $"heal {heal}")}.");
     }
 
     private static void Show(Drop drop, Player me)
@@ -178,7 +178,7 @@ internal static class Loot
             Scoring.Say(Heals.PickUp(drop.Heal));
         }
 
-        LastShiftPlugin.LogSource.LogInfo($"Took {(drop.Heal == null ? "ammo" : $"heal {drop.Heal}")}.");
+        LastShiftPlugin.Detail($"Took {(drop.Heal == null ? "ammo" : $"heal {drop.Heal}")}.");
     }
 
     private static void Remove(Drop drop)

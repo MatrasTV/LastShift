@@ -34,7 +34,7 @@ internal static class Menu
         MapEntry.Tick();
         if (MapEntry.Failed && Input.GetKeyDown(Key))
         {
-            LastShiftPlugin.LogSource.LogInfo($"{Key} pressed. World: {(world == null ? "none" : $"'{world.LocationId}', player {world.MainPlayer != null}")}.");
+            LastShiftPlugin.Detail($"{Key} pressed. World: {(world == null ? "none" : $"'{world.LocationId}', player {world.MainPlayer != null}")}.");
             Switch();
         }
 
@@ -73,7 +73,7 @@ internal static class Menu
     {
         var run = MapEntry.TakeChoice() || _wanted;
         RequestHandler.GetJson(run ? "/lastshift/on" : "/lastshift/off");
-        LastShiftPlugin.LogSource.LogInfo(run ? "Asked the server for a run." : "This raid is not a run.");
+        LastShiftPlugin.Detail(run ? "Asked the server for a run." : "This raid is not a run.");
     }
 
     /// <summary>One press is good for one raid.</summary>

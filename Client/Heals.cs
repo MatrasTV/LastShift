@@ -135,7 +135,7 @@ internal static class Heals
             }
         }
 
-        LastShiftPlugin.LogSource.LogInfo($"Heals: {Text}. Kept {Ours.Count - outdated.Count}, new {missing.Count}, outdated {outdated.Count}.");
+        LastShiftPlugin.Detail($"Heals: {Text}. Kept {Ours.Count - outdated.Count}, new {missing.Count}, outdated {outdated.Count}.");
         var grants = missing.Select(Gear.Stored).ToList();
         Ours.AddRange(grants.Select(grant => grant.Item));
         if (grants.Count == 0)

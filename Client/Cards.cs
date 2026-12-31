@@ -244,7 +244,7 @@ internal static class Cards
             card.Taken();
             Remember(card);
             Scoring.Say($"Mystery box: {card.Name}");
-            LastShiftPlugin.LogSource.LogInfo($"Mystery box: {card.Name}.");
+            LastShiftPlugin.Detail($"Mystery box: {card.Name}.");
         }
     }
 
